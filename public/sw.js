@@ -1,14 +1,14 @@
-// Two Seats service worker: lets the app install and open its screens when the
+// Wumi service worker: lets the app install and open its screens when the
 // network is slow or gone. It only ever stores the app's own files. Movie data,
 // accounts, posters and trailers always come live from the network, because they
 // are on other sites (this worker never touches them).
-const VERSION = "v2";
+const VERSION = "v4";
 const SHELL_CACHE = `two-seats-shell-${VERSION}`;
 const ASSET_CACHE = `two-seats-assets-${VERSION}`;
 const MAX_ASSETS = 40;
 const BASE = self.registration.scope;
 
-const SHELL_FILES = ["", "manifest.webmanifest", "favicon.svg", "poster-placeholder.svg", "icons/icon-192.png"];
+const SHELL_FILES = ["", "manifest.webmanifest", "favicon.svg", "wumi-wordmark-concept.png", "poster-placeholder.svg", "icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

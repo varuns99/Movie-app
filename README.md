@@ -1,4 +1,4 @@
-# Two Seats (formerly Movie Night Roulette)
+# Wumi (formerly Two Seats and Movie Night Roulette)
 
 A mobile-first shared watchlist for two people who want movie night to start before the snacks are gone.
 

@@ -1,2 +1,2 @@
-export const APP_NAME = "Two Seats";
-export const APP_TAGLINE = "Pick tonight's movie, together.";
+export const APP_NAME = "Wumi";
+export const APP_TAGLINE = "Find something to watch, together.";

@@ -18,7 +18,7 @@ import { CloudRoomModal } from "./CloudRoomModal";
 import { useCloudMovies, useCloudRoom } from "./cloudData";
 import { hasSupabase } from "./supabaseClient";
 import { Modal } from "./Modal";
-import { APP_NAME, APP_TAGLINE } from "./brand";
+import { APP_NAME } from "./brand";
 import { ALL_YEARS, CURRENT_YEAR, DISCOVER_LANGUAGES, FIRST_YEAR, MAX_GENRES, fetchMovieInfo, languageName, MAX_EPISODE_MINUTES, MIN_EPISODE_MINUTES, episodeFits, episodeText } from "./discover";
 import { LengthFilter } from "./LengthFilter";
 import { ChipSelect } from "./ChipSelect";
@@ -860,15 +860,20 @@ function App() {
     <div className={activeView === "tonight" ? "app-shell fit-screen" : "app-shell"} inert={!splashDone} {...swipe}>
       <header className="topbar">
         <div className="brand">
-          <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-            <rect x="11" y="16" width="20" height="30" rx="7" fill="var(--accent)" />
-            <rect x="33" y="16" width="20" height="30" rx="7" fill="none" stroke="var(--accent)" strokeWidth="3.5" />
-            <rect x="11" y="49" width="42" height="4" rx="2" fill="var(--accent)" opacity="0.45" />
+          <svg className="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M120 122C94 62 34 57 30 105C24 153 78 169 120 122C168 69 224 80 226 140C228 203 161 210 120 122Z" fill="none" stroke="var(--accent)" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <div>
-            <h1 className="wordmark">{APP_NAME}</h1>
-            <p className="room-name">{user ? (cloud.room?.name ?? "Set up your room") : APP_TAGLINE}</p>
-          </div>
+          <h1 className="wordmark" aria-label={APP_NAME}>
+            <svg viewBox="0 0 870 265" aria-hidden="true">
+              <defs>
+                <filter id="wumi-wordmark-color" colorInterpolationFilters="sRGB">
+                  <feColorMatrix type="matrix" values="0 0 0 0 0.847  0 0 0 0 0.769  0 0 0 0 1  2.5 0 0 0 -1" />
+                </filter>
+              </defs>
+              <image href={`${import.meta.env.BASE_URL}wumi-wordmark-concept.png`} width="870" height="265" filter="url(#wumi-wordmark-color)" />
+            </svg>
+          </h1>
+          {user && <p className="room-name">{cloud.room?.name ?? "Set up your room"}</p>}
         </div>
         <div className="topbar-actions">
           {hasSupabase && !user && activeView === "tonight" && (
