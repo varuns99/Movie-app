@@ -89,6 +89,7 @@ export type RouletteFilters = {
   type: "all" | "movie" | "series";
   // Applies to movies only; a series' episode length is not comparable.
   maxRuntime: number;
+  maxEpisode: number;
   // Empty means "any". A movie matches if it has at least one chosen genre / mood.
   genres: string[];
   language: string;

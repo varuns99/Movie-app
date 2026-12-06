@@ -172,7 +172,7 @@ export function CloudRoomModal({
 
         <div className="room-section">
           <h3>Invite your partner</h3>
-          <p className="room-hint">Send them this code. They sign up, then choose "Join with an invite code".</p>
+          <p className="room-hint">Send them this code. They sign in, then choose "Join with an invite code".</p>
           <div className="invite-row">
             <span className="invite-code" aria-label="Invite code">
               {room.inviteCode}

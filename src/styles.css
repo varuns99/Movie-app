@@ -255,16 +255,14 @@ h3 {
 
 /* ---------- Primary actions ---------- */
 
-.primary-button,
-.spin-button {
+.primary-button {
   border: 0;
   color: var(--on-accent);
   background: var(--accent);
   font-weight: 700;
 }
 
-.primary-button:hover:not(:disabled),
-.spin-button:hover:not(:disabled) {
+.primary-button:hover:not(:disabled) {
   background: var(--accent);
   filter: brightness(1.08);
 }
@@ -276,27 +274,12 @@ h3 {
   padding: 0;
 }
 
-.panel.roulette-panel,
 .panel.setup-panel {
   padding: 1.25rem;
   border-radius: var(--radius-surface);
   background: var(--surface);
 }
 
-.tonight-grid,
-.tonight-main {
-  display: grid;
-  gap: 1.25rem;
-  align-content: start;
-}
-
-.room-status {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.best-card p,
 .empty-state p {
   color: var(--muted);
   line-height: 1.55;
@@ -313,54 +296,6 @@ h3 {
   background: var(--accent-soft);
   font-size: 0.8rem;
   font-weight: 600;
-}
-
-/* ---------- Tonight: the hero pick ---------- */
-
-.best-card {
-  display: grid;
-  grid-template-columns: minmax(128px, 40%) 1fr;
-  gap: 1.1rem;
-  align-items: end;
-}
-
-.best-card img {
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border-radius: var(--radius-surface);
-  object-fit: cover;
-  background: var(--surface-2);
-}
-
-.best-card .best-body {
-  display: grid;
-  gap: 0.35rem;
-  align-content: end;
-  padding-bottom: 0.25rem;
-}
-
-.best-card h2 {
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.best-card h3 {
-  font-size: clamp(1.5rem, 6vw, 2.4rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.best-card p {
-  margin: 0;
-}
-
-.score {
-  width: fit-content;
-  color: var(--accent);
-  font-size: 0.9rem;
-  font-weight: 700;
 }
 
 .section-heading {
@@ -422,69 +357,6 @@ input[type="range"] {
 }
 
 /* ---------- Roulette ---------- */
-
-.roulette-stage {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.roulette-strip {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(104px, 124px);
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding: 0.4rem 0.1rem 0.65rem;
-  scroll-snap-type: x mandatory;
-}
-
-.roulette-tile {
-  scroll-snap-align: center;
-  display: grid;
-  grid-template-rows: auto auto;
-  gap: 0.5rem;
-  min-width: 104px;
-  opacity: 0.5;
-  transform: scale(0.95);
-  transition:
-    transform 140ms ease,
-    opacity 140ms ease;
-}
-
-.roulette-tile.active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.roulette-tile img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border: 2px solid transparent;
-  border-radius: var(--radius-control);
-  object-fit: cover;
-  background: var(--surface-2);
-}
-
-.roulette-tile.active img {
-  border-color: var(--accent);
-}
-
-.roulette-tile span {
-  min-height: 32px;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.spin-button {
-  width: 100%;
-  min-height: 54px;
-  font-size: 1rem;
-}
 
 .card-actions,
 .modal-actions {
@@ -1317,11 +1189,6 @@ input[type="range"] {
     padding: 1.5rem 2rem;
   }
 
-  .best-card {
-    grid-template-columns: 240px 1fr;
-    gap: 2rem;
-  }
-
     .filters {
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   }
@@ -1444,25 +1311,6 @@ input[type="range"] {
 }
 
 /* ---------- Signed-out view: discovery ---------- */
-
-.discover-note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-.roulette-tile.skeleton {
-  opacity: 1;
-  transform: none;
-}
-
-.skeleton-poster {
-  aspect-ratio: 2 / 3;
-  border-radius: var(--radius-control);
-  background: var(--surface-2);
-  animation: skeleton-pulse 1.4s ease-in-out infinite;
-}
 
 @keyframes skeleton-pulse {
   50% {
@@ -1602,12 +1450,6 @@ input[type="range"] {
   }
 }
 
-/* ---------- Roulette spacing ---------- */
-
-.roulette-panel .roulette-stage {
-  margin-top: 1rem;
-}
-
 /* ---------- Filters button, summary and window ---------- */
 
 .filters-bar {
@@ -1681,12 +1523,6 @@ input[type="range"] {
   line-height: 1.3;
 }
 
-.best-card p.alt-title {
-  margin: 0.15rem 0 0;
-  color: var(--faint);
-  font-size: 0.85rem;
-}
-
 .history-list small.alt-title {
   color: var(--faint);
   margin-top: 0;
@@ -1758,10 +1594,6 @@ input[type="range"] {
 .pick-actions button {
   padding: 0 1.1rem;
   white-space: nowrap;
-}
-
-.view-pick {
-  justify-self: center;
 }
 
 @media (min-width: 560px) {
@@ -1842,91 +1674,6 @@ body {
   gap: 0.15rem 0.9rem;
 }
 
-/* "Best for us tonight": tappable like the Watchlist cards. */
-.best-card {
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 140ms ease;
-}
-
-.best-card:active {
-  transform: scale(0.99);
-}
-
-.best-card:has(button:active) {
-  transform: none;
-}
-
-.best-card .best-view {
-  width: 100%;
-  margin-top: 0.8rem;
-}
-
-@media (min-width: 720px) {
-  .best-card .best-view {
-    width: auto;
-    min-width: 160px;
-    justify-self: start;
-    padding: 0 1.5rem;
-  }
-}
-
-/* ---------- Segmented toggle (Recommendation / Roulette / Discover) ---------- */
-
-.segmented {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  max-width: 540px;
-  padding: 5px;
-  border-radius: 999px;
-  background: var(--accent);
-}
-
-.segmented-thumb {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 5px;
-  width: calc((100% - 10px) / var(--count));
-  border-radius: 999px;
-  background: var(--bg);
-  transform: translateX(calc(var(--index) * 100%));
-  transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.segmented button {
-  position: relative;
-  z-index: 1;
-  min-height: 38px;
-  padding: 0 0.15rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--on-accent);
-  /* Scales down with the screen so "Recommendation" always fits its third of the pill. */
-  font-size: clamp(0.6rem, 3.2vw, 0.9rem);
-  font-weight: 600;
-  transition: color 200ms ease;
-}
-
-.segmented button[aria-checked="true"] {
-  color: var(--accent);
-}
-
-.segmented button:hover:not(:disabled) {
-  background: transparent;
-}
-
-.segmented button:active:not(:disabled) {
-  transform: none;
-}
-
-.segmented button:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: -5px;
-}
-
 /* ---------- Page height: room for the tab bar pinned to the bottom of the screen ---------- */
 
 .app-shell {
@@ -1934,7 +1681,7 @@ body {
   flex-direction: column;
   min-height: 100dvh;
   /* The bar (64px), its gap to the screen edge, and the bead rising 28px above it. */
-  padding-bottom: calc(64px + 28px + 1.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(60px + 1.5rem + env(safe-area-inset-bottom, 0px));
   /* A section sliding in from the right must not make the page wider for a moment:
      phones then widen the whole page, which shifted the tab bar mid-glide. `clip`
      (unlike `hidden`) keeps sticky headers working. */
@@ -1969,154 +1716,6 @@ body {
   color: var(--ink);
   font-size: 0.85rem;
   line-height: 1.4;
-}
-
-/* ---------- Roulette carousel: greyed out until the first spin ---------- */
-
-.roulette-carousel {
-  position: relative;
-  min-width: 0;
-  /* Room for the spin button below the carousel once it has moved down. */
-  padding-bottom: calc(54px + 1rem);
-  transition: padding-bottom 380ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.roulette-carousel.idle {
-  padding-bottom: 0;
-}
-
-.roulette-strip-wrap {
-  transition:
-    opacity 380ms ease,
-    filter 380ms ease;
-}
-
-.roulette-carousel.idle .roulette-strip-wrap {
-  opacity: 0.45;
-  filter: grayscale(1);
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Idle: centred on the carousel and a little narrower. After: full width, underneath. */
-.roulette-carousel .spin-button {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% - 54px);
-  width: auto;
-  transition:
-    top 380ms cubic-bezier(0.32, 0.72, 0, 1),
-    left 380ms cubic-bezier(0.32, 0.72, 0, 1),
-    right 380ms cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 380ms ease,
-    background-color 140ms ease,
-    filter 140ms ease;
-}
-
-.roulette-carousel.idle .spin-button {
-  top: calc((100% - 54px) / 2);
-  left: 18%;
-  right: 18%;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-/* ---------- Roulette carousel: a 3D coverflow ---------- */
-
-.coverflow {
-  --w: clamp(96px, 30vw, 148px);
-  --dur: 500ms;
-  --ease: ease;
-  position: relative;
-  height: calc(var(--w) * 1.5 + 1.6rem);
-  overflow: hidden;
-  /* The sides melt away instead of being cut off. */
-  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
-}
-
-/* The posters are ordered by their real depth (not by z-index), so one moving
-   forward passes smoothly in front of the one it replaces. */
-.coverflow-stage {
-  position: absolute;
-  inset: 0;
-  perspective: 900px;
-  transform-style: preserve-3d;
-}
-
-.coverflow.idle {
-  --dur: 1700ms;
-  --ease: ease-in-out;
-}
-
-.coverflow.spinning {
-  --dur: 140ms;
-  --ease: linear;
-}
-
-.coverflow.landed {
-  --dur: 520ms;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.cover-tile {
-  position: absolute;
-  top: 0.8rem;
-  left: 50%;
-  width: var(--w);
-  margin-left: calc(var(--w) / -2);
-  aspect-ratio: 2 / 3;
-  filter: brightness(var(--dim));
-  opacity: var(--o);
-  transform: translateX(calc(var(--x) * var(--w))) translateZ(var(--z)) rotateY(var(--ry));
-  transition:
-    transform var(--dur) var(--ease),
-    opacity var(--dur) var(--ease),
-    filter var(--dur) var(--ease);
-  will-change: transform, opacity;
-}
-
-@media (min-width: 720px) {
-  .coverflow {
-    --w: 176px;
-  }
-}
-
-.cover-tile img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: var(--radius-control);
-  object-fit: cover;
-  background: var(--surface-2);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-  user-select: none;
-}
-
-.coverflow.spinning .cover-tile.middle img,
-.coverflow.landed .cover-tile.middle img {
-  border: 2px solid var(--accent);
-}
-
-.cover-caption {
-  min-height: 1.5em;
-  margin: 0.45rem 0 0;
-  overflow: hidden;
-  color: var(--ink);
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Nothing is chosen while the carousel drifts, so no title yet. */
-.cover-caption {
-  transition: opacity 300ms ease;
-}
-
-.roulette-carousel.idle .cover-caption {
-  opacity: 0;
 }
 
 /* ---------- Windows fade in (the pick's poster flies in separately) ---------- */
@@ -2472,9 +2071,8 @@ body {
 
 /* ---------- Tab bar: the sections, pinned to the bottom of the screen ---------- */
 
-/* The selected tab rises into a green bead and the bar's top edge curves down
-   around it. The outline is drawn (and moved) by TabDock.tsx; 64px high, bead
-   50px wide with its centre 3px above the bar. */
+/* A switch-like bar: every tab shows its icon and name, and a soft highlight
+   (TabDock.tsx sets --tab to the selected one) slides behind the selected tab. */
 .tab-dock {
   position: fixed;
   left: 50%;
@@ -2483,79 +2081,43 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(420px, calc(100% - 2rem));
-  height: 64px;
-  padding: 0 0.75rem;
+  height: 60px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   transform: translateX(-50%);
 }
 
-.dock-shape {
+.dock-highlight {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 13px;
+  background: var(--accent-soft);
+  transform: translateX(calc(var(--tab) * 100%));
+  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
   pointer-events: none;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
-}
-
-.dock-shape path {
-  fill: var(--surface);
-  stroke: var(--line-strong);
-  stroke-width: 1;
-}
-
-.dock-bead {
-  position: absolute;
-  top: -28px;
-  left: 0;
-  z-index: 1;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  color: var(--on-accent);
-  background: var(--accent);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-  pointer-events: none;
-}
-
-.dock-bead-icon {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-
-.dock-bead-icon.shown {
-  opacity: 1;
-}
-
-.dock-bead-icon svg,
-.dock-icon svg {
-  display: block;
-  width: 24px;
-  height: 24px;
-}
-
-.dock-slot {
-  position: relative;
-  display: flex;
-  min-width: 0;
 }
 
 .dock-tab {
   position: relative;
-  display: grid;
-  flex: 1;
-  place-items: center;
-  width: 100%;
-  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-surface);
+  border-radius: 13px;
   color: var(--muted);
   background: transparent;
+  transition: color 200ms ease;
 }
 
 .dock-tab:hover:not(:disabled) {
@@ -2563,69 +2125,39 @@ body {
   background: transparent;
 }
 
-.dock-icon {
-  transition: opacity 160ms ease;
+.dock-tab[aria-current="page"],
+.dock-tab[aria-current="page"]:hover:not(:disabled) {
+  color: var(--accent);
 }
 
-/* The bead shows the selected tab's icon; its own spot keeps only the name. */
-.dock-slot.selected .dock-icon {
-  opacity: 0;
+.dock-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
 }
 
 .dock-label {
-  position: absolute;
-  right: 0;
-  bottom: 7px;
-  left: 0;
-  color: var(--accent);
   font-size: 0.72rem;
   font-weight: 700;
-  text-align: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 200ms ease;
-}
-
-.dock-slot.selected .dock-label {
-  opacity: 1;
+  line-height: 1.2;
 }
 
 @media (prefers-color-scheme: light) {
-  .dock-shape {
-    filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.12));
-  }
-
-  .dock-bead {
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  .tab-dock {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
   }
 }
 
-/* ---------- After a spin: Spin and "View pick" side by side ---------- */
-
-.roulette-carousel .roulette-secondary {
-  position: absolute;
-  top: calc(100% - 54px);
-  right: 0;
-  left: calc(50% + 0.375rem);
-}
-
-.roulette-secondary > button {
-  width: 100%;
-  min-height: 54px;
-}
-
-.roulette-carousel:has(.roulette-secondary) .spin-button {
-  right: calc(50% + 0.375rem);
+@media (prefers-reduced-motion: reduce) {
+  .dock-highlight {
+    transition: none;
+  }
 }
 
 /* ---------- Tonight fits on one phone screen ---------- */
 
 /* The carousel area holds, besides the posters (2:3): the room above and below
    them, the title under them, and the Spin row once the button has moved down. */
-.roulette-stage {
-  --poster-max: clamp(96px, 30vw, 148px);
-  --stage-extra: calc(1.6rem + 1.9rem + 1rem + 54px);
-}
 
 /* On phones Tonight does not scroll. The page is the screen's height; the
    roulette panel keeps its natural size when there is room, and when there is not,
@@ -2639,39 +2171,12 @@ body {
     flex-direction: column;
     gap: 0.75rem;
   }
-
-  .fit-screen .tonight-fill:not([hidden]),
-  .fit-screen .panel.roulette-panel {
-    display: flex;
-    flex: 0 1 auto;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .fit-screen .roulette-stage:has(.roulette-carousel) {
-    container-type: size;
-    flex: 0 1 calc(var(--poster-max) * 1.5 + var(--stage-extra));
-    min-height: calc(56px * 1.5 + var(--stage-extra));
-    /* Before the first spin the carousel sits in the middle of its space, and moves up
-       as the Spin button slides underneath it. */
-    align-content: center;
-  }
-
-  .fit-screen .roulette-stage .coverflow {
-    --w: clamp(56px, calc((100cqh - var(--stage-extra)) / 1.5), var(--poster-max));
-  }
-}
-
-@media (max-width: 719px) {
-  .panel.roulette-panel {
-    padding: 1rem;
-  }
 }
 
 /* Short phones (e.g. iPhone SE): tighter spacing so Tonight still fits. */
 @media (max-width: 719px) and (max-height: 700px) {
   .app-shell {
-    padding-bottom: calc(64px + 28px + 0.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(60px + 1.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .topbar {
@@ -2686,20 +2191,8 @@ body {
     min-height: 44px;
   }
 
-  .segmented button {
-    min-height: 34px;
-  }
-
-  .panel.roulette-panel {
-    padding: 0.75rem;
-  }
-
   .section-heading {
     margin-bottom: 0.5rem;
-  }
-
-  .roulette-panel .roulette-stage {
-    margin-top: 0.75rem;
   }
 }
 
@@ -2778,7 +2271,7 @@ body {
   top: 9rem;
 }
 
-/* ---------- Tonight's top row: Recommendation / Spin and the search button ---------- */
+/* ---------- Tonight's top row: its name and the search button ---------- */
 
 .tonight-bar {
   position: relative;
@@ -2788,13 +2281,46 @@ body {
   max-width: 640px;
 }
 
-.tonight-pill {
+.tonight-title {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 0.6rem;
   min-width: 0;
+  min-height: 48px;
 }
 
-.tonight-pill .segmented {
-  max-width: none;
+.tonight-title h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Appears once a list has been chosen: back to the best match. */
+.reset-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-color: var(--line-strong);
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--surface);
+  animation: reset-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.reset-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+@keyframes reset-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-60deg);
+  }
 }
 
 .search-toggle {
@@ -2837,48 +2363,421 @@ body {
   }
 }
 
-/* ---------- Inside Spin: Watchlist / Discover ---------- */
+/* ---------- Tonight: a large poster over two choices; spinning happens here ---------- */
 
-.section-heading:has(.source-switch) {
-  align-items: center;
+.tonight-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-.source-switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--surface-2);
+.tonight-screen[hidden] {
+  display: none;
 }
 
-.source-switch button {
-  min-height: 32px;
-  padding: 0 0.95rem;
-  border: 0;
-  border-radius: 999px;
-  color: var(--muted);
-  background: transparent;
+.tonight-screen > .tonight-bar {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.tonight-home {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+/* The cards being dealt are placed against this. */
+.tonight-home {
+  position: relative;
+}
+
+.home-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-hero {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(300px, 55vh, 560px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: #fff;
+  background: var(--surface);
+  text-align: left;
+}
+
+.home-hero:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.home-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+/* White text on a dark fade, so it reads over any poster in either theme. */
+.home-hero-text {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 0.25rem;
+  padding: 3.5rem 1rem 1rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75) 40%, rgba(0, 0, 0, 0.92));
+}
+
+.home-hero-text strong {
+  font-size: 1.6rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.home-match {
+  color: #3ddc97;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.source-switch button:hover:not(:disabled) {
+.home-meta {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+}
+
+/* Locked or empty: a few centred words where the poster would be. */
+.home-hero-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.5rem;
   color: var(--ink);
-  background: transparent;
+  text-align: center;
 }
 
-.source-switch button.active,
-.source-switch button.active:hover:not(:disabled) {
+.home-hero-note span {
+  max-width: 28ch;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.home-hero-note .lock-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.home-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  height: 6.5rem;
+  transition: grid-template-columns 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The chosen list's button widens into "Spin again"; the other stays, small. */
+.home-tiles.on-list {
+  grid-template-columns: minmax(0, 2.8fr) minmax(0, 1fr);
+}
+
+.home-tiles.on-new {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.8fr);
+}
+
+.home-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-surface);
+  color: var(--ink);
+  background: var(--surface);
+  text-align: left;
+}
+
+.home-tile strong {
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.home-tile span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.home-icon,
+.home-tile .lock-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+}
+
+.home-tile .lock-icon {
+  color: var(--muted);
+}
+
+/* Once a list is chosen the buttons are lower and centred. */
+.home-tiles.on-list,
+.home-tiles.on-new {
+  height: 4.25rem;
+}
+
+.home-tile.chosen,
+.home-tile.other {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  text-align: center;
+}
+
+.home-tile.chosen strong,
+.home-tile.other strong {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.home-tile.chosen,
+.home-tile.chosen:hover:not(:disabled) {
+  border-color: var(--accent);
   color: var(--on-accent);
   background: var(--accent);
 }
 
-/* A line under the switch saying what it spins (wraps on narrow phones). */
-.source-hint {
-  margin: -0.35rem 0 0.75rem;
+.home-tile.chosen .home-icon {
+  color: var(--on-accent);
+}
+
+.home-tile.chosen:disabled {
+  opacity: 1;
+}
+
+/* The poster turns over to show the filters on its back. */
+.home-stage {
+  perspective: 1200px;
+}
+
+.home-stage > .home-hero,
+.home-back {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.home-stage > .home-hero,
+.home-stage > button.home-hero,
+.home-back {
+  transition: transform 460ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.home-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--surface);
+  transform: rotateY(-180deg);
+}
+
+.home-stage.flipped > .home-hero {
+  transform: rotateY(180deg);
+}
+
+.home-stage.flipped > .home-back {
+  transform: rotateY(0deg);
+}
+
+.home-flip {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.home-flip:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.home-flip svg {
+  width: 18px;
+  height: 18px;
+}
+
+.home-flip.done,
+.home-flip.done:hover:not(:disabled) {
+  width: auto;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 700;
+}
+
+.filter-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-align: left;
+}
+
+/* Room on the right for the Done button. */
+.filter-card-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: calc(44px + 1.5rem);
+  padding: 0 6.5rem 0 1rem;
+}
+
+.filter-card-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.filter-card-back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.filter-card-back:hover:not(:disabled) {
+  background: transparent;
+}
+
+.filter-card-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 1rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.filter-row:hover:not(:disabled) {
+  background: transparent;
+}
+
+.filter-row:last-child {
+  border-bottom: 0;
+}
+
+.filter-row-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-row.changed .filter-row-value {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.filter-row .lock-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.deal-card {
+  position: absolute;
+  z-index: 2;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.home-sample {
+  margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
-  line-height: 1.4;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tiles,
+  .home-stage > .home-hero,
+  .home-stage > button.home-hero,
+  .home-back {
+    transition: none;
+  }
+
+  .reset-button {
+    animation: none;
+  }
+}
+
+button.home-hero,
+.home-tile {
+  touch-action: manipulation;
+  transition: transform 140ms ease;
+}
+
+button.home-hero:active:not(:disabled),
+.home-tile:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* On phones the poster takes whatever height is left, so nothing scrolls. */
+@media (max-width: 719px) and (min-height: 640px) {
+  .fit-screen .tonight-screen:not([hidden]),
+  .fit-screen .tonight-home,
+  .fit-screen .home-stage {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .fit-screen .home-hero {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
 }
 
 /* Short phones: the button matches the smaller pill. */
@@ -2889,3 +2788,26 @@ body {
   }
 }
 
+.google-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+/* "or use your email", with a rule on each side */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}

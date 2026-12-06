@@ -3,28 +3,24 @@ import { demoCandidates, moods } from "./demoData";
 import { getCachedMovieSuggestions, hasMovieProxy, searchMovies, type SearchKind } from "./movieSearch";
 import {
   displayNameFor,
+  EMAIL_SIGN_IN,
   requestPasswordReset,
   signInWithEmail,
+  signInWithGoogle,
   signOut,
   signUpWithEmail,
   updatePassword,
   useAuth,
+  verifyResetCode,
+  type SignInProblem,
 } from "./auth";
 import { CloudRoomModal } from "./CloudRoomModal";
 import { useCloudMovies, useCloudRoom } from "./cloudData";
 import { hasSupabase } from "./supabaseClient";
 import { Modal } from "./Modal";
 import { APP_NAME, APP_TAGLINE } from "./brand";
-import { DiscoverView } from "./DiscoverView";
-import {
-  ALL_YEARS,
-  CURRENT_YEAR,
-  DISCOVER_LANGUAGES,
-  FIRST_YEAR,
-  MAX_GENRES,
-  fetchMovieInfo,
-  languageName,
-} from "./discover";
+import { ALL_YEARS, CURRENT_YEAR, DISCOVER_LANGUAGES, FIRST_YEAR, MAX_GENRES, fetchMovieInfo, languageName, MAX_EPISODE_MINUTES, MIN_EPISODE_MINUTES, episodeFits, episodeText } from "./discover";
+import { LengthFilter } from "./LengthFilter";
 import { ChipSelect } from "./ChipSelect";
 import { EmptyState } from "./EmptyState";
 import { FiltersSheet } from "./FiltersSheet";
@@ -35,20 +31,20 @@ import { Avatar } from "./Avatar";
 import { GuestWatchlist } from "./GuestWatchlist";
 import { ProfilePage } from "./ProfilePage";
 import { SearchPreview } from "./SearchPreview";
-import { SpinSourceSwitch, type SpinSource } from "./SpinSourceSwitch";
+import { TonightHome, type HeroCard, type HeroNote } from "./TonightHome";
+import { FilterCard, type FilterRow } from "./FilterCard";
+import { DiscoverPick } from "./DiscoverPick";
+import { useDiscover, type DiscoverItem } from "./useDiscover";
+import { useDeal, type SpinSource } from "./useDeal";
 import { HistoryIcon, ProfileIcon, TabDock, TonightIcon, WatchlistIcon } from "./TabDock";
 import { TrailerButton } from "./TrailerButton";
 import { PickWindow } from "./PickWindow";
-import { usePickWindow } from "./usePickWindow";
-import { RouletteStage } from "./RouletteStage";
-import { SegmentedToggle } from "./SegmentedToggle";
 import { SplashScreen } from "./SplashScreen";
 import { YearRange } from "./YearRange";
 import { rememberRelease, useReleaseStatus } from "./release";
 import { isUpcomingCandidate, releaseLabel } from "./releaseDates";
 import { useInstallPrompt } from "./useInstallPrompt";
 import { useSwipeNavigation } from "./useSwipeNavigation";
-import { useRoulette } from "./useRoulette";
 import { postersInView, preloadImages } from "./preloadImages";
 import type { Member, MemberId, Mood, Movie, MovieCandidate, RouletteFilters, TasteProfile } from "./types";
 
@@ -84,45 +80,6 @@ const readCheckedLanguages = () => {
   }
 };
 
-// Tonight shows one of three views: the recommendation, or Spin from the watchlist
-// ("roulette") or from the whole catalogue ("discover"). The pill at the top picks
-// Recommendation or Spin; the switch inside Spin picks Watchlist or Discover.
-type TonightMode = "recommendation" | SpinSource;
-type TonightPage = "recommendation" | "spin";
-const TONIGHT_MODE_KEY = "two-seats:tonight-mode";
-const SPIN_SOURCE_KEY = "two-seats:spin-source";
-const tonightModeValues: TonightMode[] = ["recommendation", "roulette", "discover"];
-const tonightPages: { value: TonightPage; label: string }[] = [
-  { value: "recommendation", label: "Recommendation" },
-  { value: "spin", label: "Spin" },
-];
-
-const readSaved = (key: string) => {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-
-const saveChoice = (key: string, value: string) => {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Remembering the choice is a convenience only.
-  }
-};
-
-// Remembers which Tonight view, and which Spin source, the person last used on this device.
-const readTonightMode = (): TonightMode => {
-  const saved = readSaved(TONIGHT_MODE_KEY);
-  return tonightModeValues.includes(saved as TonightMode) ? (saved as TonightMode) : "recommendation";
-};
-
-const readSpinSource = (): SpinSource => {
-  const saved = readSaved(SPIN_SOURCE_KEY) ?? readSaved(TONIGHT_MODE_KEY);
-  return saved === "discover" ? "discover" : "roulette";
-};
 
 const writeCheckedLanguages = (ids: Set<string>) => {
   try {
@@ -237,6 +194,7 @@ const inYearRange = (year: string, from: number, to: number) => {
 const DEFAULT_ROULETTE_FILTERS: RouletteFilters = {
   type: "all",
   maxRuntime: 150,
+  maxEpisode: MAX_EPISODE_MINUTES,
   genres: [],
   language: "any",
   moods: [],
@@ -251,8 +209,9 @@ const filterMovies = (movies: Movie[], filters: RouletteFilters, isUnreleased: (
     if (isUnreleased(movie)) return false;
     if (filters.onlyUnwatched && movie.status !== "unwatched") return false;
     if (filters.type !== "all" && movie.kind !== filters.type) return false;
-    // The length filter is for films; a series' episode length is not comparable.
+    // Films are held to the movie length, series to the episode length.
     if (movie.kind !== "series" && movie.runtime > filters.maxRuntime) return false;
+    if (!episodeFits(movie, filters.maxEpisode)) return false;
     if (filters.genres.length && !movie.genres.some((genre) => filters.genres.includes(genre))) return false;
     if (filters.language !== "any" && movie.language !== filters.language) return false;
     if (filters.moods.length && !movie.moods.some((mood) => filters.moods.includes(mood))) return false;
@@ -329,6 +288,7 @@ type WatchlistFilters = {
   yearTo: number;
   status: WatchStatusFilter;
   maxRuntime: number;
+  maxEpisode: number;
   sort: WatchlistSort;
 };
 
@@ -340,6 +300,7 @@ const DEFAULT_WATCHLIST_FILTERS: WatchlistFilters = {
   yearTo: CURRENT_YEAR,
   status: "any",
   maxRuntime: DEFAULT_WATCHLIST_MAX_RUNTIME,
+  maxEpisode: MAX_EPISODE_MINUTES,
   sort: "added-desc",
 };
 
@@ -379,7 +340,8 @@ function App() {
   const [manualOpen, setManualOpen] = useState(false);
   const [roomOpen, setRoomOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const { user, loading: authLoading, passwordRecovery, clearPasswordRecovery } = useAuth();
+  const { user, loading: authLoading, signInProblem, clearSignInProblem, passwordRecovery, clearPasswordRecovery } =
+    useAuth();
   const cloud = useCloudRoom(user?.id);
   const cloudActive = Boolean(user && cloud.room);
   const cloudMovies = useCloudMovies(user && cloud.room ? cloud.room.id : null);
@@ -393,8 +355,6 @@ function App() {
     return () => window.clearTimeout(timer);
   }, []);
   // The Discover list (signed out, or the Discover mode) and its posters are in.
-  const [discoverReady, setDiscoverReady] = useState(false);
-  const markDiscoverReady = useCallback(() => setDiscoverReady(true), []);
   // The watchlist roulette's first posters (or the best pick's poster) are in.
   const [postersReady, setPostersReady] = useState(false);
   const installApp = useInstallPrompt();
@@ -408,26 +368,13 @@ function App() {
   );
 
   useEffect(() => {
-    if (passwordRecovery) setAccountOpen(true);
-  }, [passwordRecovery]);
+    if (signInProblem || passwordRecovery) setAccountOpen(true);
+  }, [signInProblem, passwordRecovery]);
   const [trailerMovie, setTrailerMovie] = useState<{ title: string; trailerUrl?: string } | null>(null);
   const [ratingMovie, setRatingMovie] = useState<Movie | null>(null);
   const [viewMovieId, setViewMovieId] = useState<string | null>(null);
   // A search result opened in a preview window.
   const [previewCandidate, setPreviewCandidate] = useState<MovieCandidate | null>(null);
-  const [tonightMode, setTonightModeState] = useState<TonightMode>(readTonightMode);
-  const [spinSource, setSpinSource] = useState<SpinSource>(readSpinSource);
-  // Discover keeps its filters, list and pick while you look at the other modes and the
-  // other sections (Watchlist, History), so it is built on first visit and then only hidden.
-  const [discoverVisited, setDiscoverVisited] = useState(false);
-  const setTonightMode = (mode: TonightMode) => {
-    setTonightModeState(mode);
-    saveChoice(TONIGHT_MODE_KEY, mode);
-    if (mode !== "recommendation") {
-      setSpinSource(mode);
-      saveChoice(SPIN_SOURCE_KEY, mode);
-    }
-  };
   const [filters, setFilters] = useState<RouletteFilters>(DEFAULT_ROULETTE_FILTERS);
   const [watchlistFilters, setWatchlistFilters] = useState<WatchlistFilters>(DEFAULT_WATCHLIST_FILTERS);
 
@@ -455,9 +402,6 @@ function App() {
     );
   }, [activeView]);
 
-  useEffect(() => {
-    if (user && activeView === "tonight" && tonightMode === "discover") setDiscoverVisited(true);
-  }, [user, activeView, tonightMode]);
 
   // Swiping sideways moves between the sections in the bottom bar (only when signed in).
   const swipe = useSwipeNavigation((direction) => {
@@ -548,7 +492,8 @@ function App() {
     watchlistFilters.yearFrom > FIRST_YEAR ||
     watchlistFilters.yearTo < CURRENT_YEAR ||
     watchlistFilters.status !== "any" ||
-    watchlistFilters.maxRuntime !== DEFAULT_WATCHLIST_MAX_RUNTIME;
+    watchlistFilters.maxRuntime !== DEFAULT_WATCHLIST_MAX_RUNTIME ||
+    watchlistFilters.maxEpisode !== MAX_EPISODE_MINUTES;
   const filteredWatchlist = useMemo(() => {
     const f = watchlistFilters;
     const filtered = movies.filter((movie) => {
@@ -559,8 +504,9 @@ function App() {
       if (f.status === "unreleased") {
         if (!release.isUnreleased(movie)) return false;
       } else if (f.status !== "any" && movie.status !== f.status) return false;
-      // The length filter is for films; a series' episode length is not comparable.
+      // Films are held to the movie length, series to the episode length.
       if (movie.kind !== "series" && movie.runtime > f.maxRuntime) return false;
+      if (!episodeFits(movie, f.maxEpisode)) return false;
       return true;
     });
     return sortWatchlist(filtered, f.sort, profile);
@@ -578,6 +524,7 @@ function App() {
           ? "Not out yet"
           : "Unwatched",
     watchlistFilters.maxRuntime >= DEFAULT_WATCHLIST_MAX_RUNTIME ? "Any length" : `Up to ${watchlistFilters.maxRuntime} min`,
+    ...(watchlistFilters.maxEpisode < MAX_EPISODE_MINUTES ? [`Episodes up to ${watchlistFilters.maxEpisode} min`] : []),
     `Sort: ${sortLabels[watchlistFilters.sort]}`,
   ].join(" · ");
   const moviesByMatch = useMemo(
@@ -592,17 +539,15 @@ function App() {
     () => filterMovies(movies, filters, release.isUnreleased).sort((a, b) => matchScore(b, profile) - matchScore(a, profile)),
     [movies, filters, profile, release],
   );
-  const roulette = useRoulette(rouletteMovies);
 
-  // What the first screen needs before the splash screen goes away: signed out,
-  // Tonight's Discover list; signed in, the room and its watchlist, plus on Tonight
-  // either the Discover list or the roulette's first posters.
+  // What the first screen needs before the splash screen goes away: signed in, the
+  // room and its watchlist, plus on Tonight the best match's poster and the roulette's.
   const firstScreenReady = (() => {
     if (authLoading) return false;
-    if (!user) return activeView !== "tonight" || discoverReady;
+    if (!user) return true;
     if (!cloud.checked || (cloud.room && !cloudMovies.loaded)) return false;
     if (activeView !== "tonight" || !cloud.room) return true;
-    return tonightMode === "discover" ? discoverReady : postersReady;
+    return postersReady;
   })();
 
   const preloadStarted = useRef(false);
@@ -611,8 +556,6 @@ function App() {
     preloadStarted.current = true;
     preloadImages([bestTonight?.posterUrl, ...postersInView(rouletteMovies)]).then(() => setPostersReady(true));
   }, [splashDone, cloud.room, cloudMovies.loaded, bestTonight, rouletteMovies]);
-  const selectedMovie = roulette.selectedId ? movies.find((movie) => movie.id === roulette.selectedId) : undefined;
-  const pick = usePickWindow(roulette.selectedId);
   const viewMovie = viewMovieId ? movies.find((movie) => movie.id === viewMovieId) : undefined;
   const watchedMovies = useMemo(
     () =>
@@ -621,19 +564,188 @@ function App() {
         .sort((a, b) => new Date(b.watchedAt ?? b.addedAt).getTime() - new Date(a.watchedAt ?? a.addedAt).getTime()),
     [movies],
   );
-  const unwatchedCount = movies.length - watchedMovies.length;
 
-  const rouletteSummary = [
-    filters.type === "all" ? "Movies and series" : filters.type === "movie" ? "Movies only" : "Series only",
-    filters.language === "any" ? "Any language" : languageName(filters.language),
-    yearSummary(filters.yearFrom, filters.yearTo, FIRST_YEAR, CURRENT_YEAR),
-    filters.type === "series" ? "" : `Movies up to ${filters.maxRuntime} min`,
-    listSummary(filters.genres, "Any genre"),
-    listSummary(filters.moods.map((mood) => moodLabels[mood]), "Any mood"),
-    filters.onlyUnwatched ? "Unwatched only" : "Watched too",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+
+  // ---------- Tonight: spinning in place ----------
+  const { source, dealing, pick, deal, land, reset: resetDeal } = useDeal<Movie | DiscoverItem>();
+  const [pickOpen, setPickOpen] = useState(false);
+  // A "Something new" pick that has since been added to the watchlist.
+  const [addedId, setAddedId] = useState("");
+  const openSignIn = hasSupabase ? () => setAccountOpen(true) : undefined;
+  const discover = useDiscover({
+    enabled: !authLoading,
+    signedIn: Boolean(user),
+    saved: user ? movies : undefined,
+    onSignIn: openSignIn,
+  });
+  // Whether the poster is turned over to show the filters.
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => {
+    if (!source) setFlipped(false);
+  }, [source]);
+
+  const awaiting = useRef(false);
+  const spinFrom = (next: SpinSource) => {
+    setPickOpen(false);
+    setFlipped(false);
+    // "Something new" tapped before its films arrived: deal as soon as they do.
+    awaiting.current = next === "new" && discover.loading;
+    deal(next, next === "list" ? rouletteMovies : discover.loading ? [] : discover.items);
+  };
+  useEffect(() => {
+    if (!awaiting.current || source !== "new" || discover.loading) return;
+    awaiting.current = false;
+    deal("new", discover.items);
+  }, [source, discover.loading, discover.items, deal]);
+
+  // The pick belongs to the list that is chosen; choosing the other starts afresh.
+  const shownPick = pick && pick.source === source ? pick : null;
+  const listPick = shownPick?.source === "list" ? movies.find((movie) => movie.id === shownPick.winner.id) : undefined;
+  const newPick = shownPick?.source === "new" ? (shownPick.winner as DiscoverItem) : undefined;
+  const picked = listPick ?? newPick;
+  const lengthAndGenres = (movie: { genres: string[] } & Parameters<typeof lengthText>[0]) =>
+    [lengthText(movie), movie.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · ");
+
+  const heroCard: HeroCard | undefined = picked
+    ? {
+        title: picked.title,
+        posterUrl: picked.posterUrl,
+        label: listPick ? "From our list" : addedId === picked.id ? "Added to our list" : "Something new",
+        meta: listPick ? lengthAndGenres(listPick) : [picked.year, picked.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · "),
+      }
+    : !source && user && bestTonight
+      ? {
+          title: bestTonight.title,
+          posterUrl: bestTonight.posterUrl,
+          label: `Best for us tonight · ${matchScore(bestTonight, profile)}% match`,
+          meta: lengthAndGenres(bestTonight),
+        }
+      : undefined;
+
+  const heroNote: HeroNote =
+    source === "list"
+      ? rouletteMovies.length
+        ? { title: "Ready to spin" }
+        : { title: "No titles match", body: "Loosen a filter and try again." }
+      : source === "new"
+        ? discover.loading
+          ? { title: `Finding ${discover.word}...` }
+          : discover.failed
+            ? { title: `Couldn't load ${discover.word}`, body: "Check your connection and try again.", action: "Try again", onAction: discover.retry }
+            : discover.items.length
+              ? { title: "Ready to spin" }
+              : { title: `No ${discover.word} match`, body: "Widen the years or loosen a filter and try again." }
+        : !user
+          ? { title: "Best for us tonight", body: "Sign in to see your top match from the watchlist you share.", locked: true }
+          : { title: "Your watchlist is empty", body: "Search above to add your first movie or series. Your partner will see it too." };
+
+  const changeFilters = (patch: Partial<RouletteFilters>) => setFilters((current) => ({ ...current, ...patch }));
+  const listRows: FilterRow[] = [
+    {
+      id: "type",
+      label: "Type",
+      value: filters.type === "all" ? "Any" : filters.type === "movie" ? "Movies" : "Series",
+      changed: filters.type !== DEFAULT_ROULETTE_FILTERS.type,
+      options: [
+        { value: "all", label: "Movies and series" },
+        { value: "movie", label: "Movies only" },
+        { value: "series", label: "Series only" },
+      ],
+      selected: filters.type,
+      onPick: (type) => changeFilters({ type: type as RouletteFilters["type"] }),
+    },
+    {
+      id: "language",
+      label: "Language",
+      value: filters.language === "any" ? "Any" : languageName(filters.language),
+      changed: filters.language !== DEFAULT_ROULETTE_FILTERS.language,
+      options: [{ value: "any", label: "Any language" }, ...languages.map((code) => ({ value: code, label: languageName(code) }))],
+      selected: filters.language,
+      onPick: (language) => changeFilters({ language }),
+    },
+    {
+      id: "years",
+      label: "Years",
+      value: yearSummary(filters.yearFrom, filters.yearTo, FIRST_YEAR, CURRENT_YEAR),
+      changed: filters.yearFrom !== DEFAULT_ROULETTE_FILTERS.yearFrom || filters.yearTo !== DEFAULT_ROULETTE_FILTERS.yearTo,
+      detail: (
+        <YearRange from={filters.yearFrom} to={filters.yearTo} years={ALL_YEARS} onChange={(yearFrom, yearTo) => changeFilters({ yearFrom, yearTo })} />
+      ),
+    },
+    {
+      id: "length",
+      label: filters.type === "series" ? "Episode length" : "Length",
+      value:
+        filters.type === "series"
+          ? episodeText(filters.maxEpisode)
+          : filters.type === "movie" || filters.maxEpisode >= MAX_EPISODE_MINUTES
+            ? `Up to ${filters.maxRuntime} min`
+            : `${filters.maxRuntime} min · ${filters.maxEpisode}/ep`,
+      changed:
+        (filters.type !== "series" && filters.maxRuntime !== DEFAULT_ROULETTE_FILTERS.maxRuntime) ||
+        (filters.type !== "movie" && filters.maxEpisode !== DEFAULT_ROULETTE_FILTERS.maxEpisode),
+      detail: (
+        <LengthFilter
+          film={
+            filters.type === "series"
+              ? undefined
+              : { value: filters.maxRuntime, min: 80, max: 190, onChange: (maxRuntime) => changeFilters({ maxRuntime }) }
+          }
+          episode={
+            filters.type === "movie"
+              ? undefined
+              : {
+                  value: filters.maxEpisode,
+                  min: MIN_EPISODE_MINUTES,
+                  max: MAX_EPISODE_MINUTES,
+                  onChange: (maxEpisode) => changeFilters({ maxEpisode }),
+                }
+          }
+        />
+      ),
+    },
+    {
+      id: "genre",
+      label: "Genre",
+      value: listSummary(filters.genres, "Any"),
+      changed: filters.genres.length > 0,
+      detail: (
+        <ChipSelect
+          label="Genre"
+          options={genres.map((genre) => ({ value: genre, label: genre }))}
+          selected={filters.genres}
+          max={MAX_GENRES}
+          onChange={(selectedGenres) => changeFilters({ genres: selectedGenres })}
+        />
+      ),
+    },
+    {
+      id: "mood",
+      label: "Mood",
+      value: listSummary(filters.moods.map((mood) => moodLabels[mood]), "Any"),
+      changed: filters.moods.length > 0,
+      detail: (
+        <ChipSelect
+          label="Mood"
+          options={moods.map((mood) => ({ value: mood, label: moodLabels[mood] }))}
+          selected={filters.moods}
+          onChange={(selectedMoods) => changeFilters({ moods: selectedMoods as Mood[] })}
+        />
+      ),
+    },
+    {
+      id: "seen",
+      label: "Watched",
+      value: filters.onlyUnwatched ? "Unwatched only" : "Include watched",
+      changed: filters.onlyUnwatched !== DEFAULT_ROULETTE_FILTERS.onlyUnwatched,
+      options: [
+        { value: "unwatched", label: "Unwatched only" },
+        { value: "all", label: "Include watched" },
+      ],
+      selected: filters.onlyUnwatched ? "unwatched" : "all",
+      onPick: (choice) => changeFilters({ onlyUnwatched: choice === "unwatched" }),
+    },
+  ];
 
   // Each saved TVDB movie is checked once per device: the movie service fills in
   // a missing original language, corrects a wrong one, and supplies the English
@@ -794,15 +906,6 @@ function App() {
             {actionError}
           </p>
         )}
-        {!user && !authLoading && (
-          <div className="tonight-fill" hidden={activeView !== "tonight"}>
-            <DiscoverView
-              onSignIn={hasSupabase ? () => setAccountOpen(true) : undefined}
-              onTrailer={setTrailerMovie}
-              onReady={markDiscoverReady}
-            />
-          </div>
-        )}
         {showSetup && activeView !== "profile" && (
           <section className="panel setup-panel">
             <h2>{cloud.loading ? "Loading your room..." : "Set up your room"}</h2>
@@ -818,222 +921,99 @@ function App() {
           </section>
         )}
         {cloudActive && cloudMovies.error && <p className="auth-message error">{cloudMovies.error}</p>}
-        {user && !showSetup && activeView === "tonight" && (
-          <>
+        {!authLoading && !showSetup && (
+          // Kept in place while on other tabs, so a spin's pick is still there on return.
+          <div className="tonight-screen" hidden={activeView !== "tonight"}>
             <TonightBar
-              page={tonightMode === "recommendation" ? "recommendation" : "spin"}
-              onPage={(page) => setTonightMode(page === "recommendation" ? "recommendation" : spinSource)}
-              search={{
-                movies,
-                onPreview: setPreviewCandidate,
-                query,
-                setQuery,
-                searchLoading,
-                searchError,
-                searchResults,
-                onManual: () => setManualOpen(true),
-                onAdd: addMovie,
-                searchKind,
-                onSearchKind: setSearchKind,
-              }}
-            />
-
-            {tonightMode === "recommendation" && (
-              <div className="tonight-main">
-                <p className="room-status">
-                  {unwatchedCount} maybes · {watchedMovies.length} watched
-                </p>
-
-                {bestTonight ? (
-                  // Tapping the card opens the movie's details, like the Watchlist cards.
-                  <article
-                    className="best-card"
-                    onClick={(event) => {
-                      if (!(event.target as HTMLElement).closest("button, a")) setViewMovieId(bestTonight.id);
-                    }}
-                  >
-                    <img src={bestTonight.posterUrl} alt="" />
-                    <div className="best-body">
-                      <h2>Best for us tonight</h2>
-                      <h3>{bestTonight.title}</h3>
-                      <p>
-                        <span className={bestTonight.kind === "series" ? "kind-pill" : "kind-pill movie"}>
-                          {bestTonight.kind === "series" ? "Series" : "Movie"}
-                        </span>
-                        {[lengthText(bestTonight), bestTonight.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
-                      </p>
-                      <span className="score">{matchScore(bestTonight, profile)}% match</span>
-                      <button className="best-view" onClick={() => setViewMovieId(bestTonight.id)}>
-                        View
-                      </button>
-                    </div>
-                  </article>
-                ) : (
-                  <EmptyState
-                    title={cloudActive ? "Your watchlist is empty" : "The list is waiting"}
-                    body={
-                      cloudActive
-                        ? "Search above to add your first movie or series. Your partner will see it too."
-                        : "Add a few movies or series and the app will start learning what works for both of you."
+              onReset={source && !dealing ? resetDeal : undefined}
+              search={
+                user
+                  ? {
+                      movies,
+                      onPreview: setPreviewCandidate,
+                      query,
+                      setQuery,
+                      searchLoading,
+                      searchError,
+                      searchResults,
+                      onManual: () => setManualOpen(true),
+                      onAdd: addMovie,
+                      searchKind,
+                      onSearchKind: setSearchKind,
                     }
-                  />
-                )}
-              </div>
-            )}
-
-            {tonightMode === "roulette" && (
-              <section className="panel roulette-panel">
-                <div className="section-heading">
-                  <SpinSourceSwitch value="roulette" onChange={setTonightMode} disabled={roulette.spinning} />
-                  <span>{rouletteMovies.length} eligible</span>
-                </div>
-                <p className="source-hint">Spin to pick a movie or series from your watchlist.</p>
-
-                <FiltersSheet
-                  applied={filters}
-                  defaults={DEFAULT_ROULETTE_FILTERS}
-                  onApply={setFilters}
-                  summary={rouletteSummary}
-                  disabled={roulette.spinning}
-                >
-                  {(draft, change) => (
-                    <div className="filters">
-                      <label>
-                        Type
-                        <select
-                          value={draft.type}
-                          onChange={(event) => change({ type: event.target.value as RouletteFilters["type"] })}
-                        >
-                          <option value="all">Movies and series</option>
-                          <option value="movie">Movies only</option>
-                          <option value="series">Series only</option>
-                        </select>
-                      </label>
-                      <label>
-                        Language
-                        <select value={draft.language} onChange={(event) => change({ language: event.target.value })}>
-                          <option value="any">Any language</option>
-                          {languages.map((code) => (
-                            <option key={code} value={code}>
-                              {languageName(code)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="toggle-row">
-                        <input
-                          type="checkbox"
-                          checked={draft.onlyUnwatched}
-                          onChange={(event) => change({ onlyUnwatched: event.target.checked })}
-                        />
-                        Only unwatched
-                      </label>
-                      <YearRange
-                        from={draft.yearFrom}
-                        to={draft.yearTo}
-                        years={ALL_YEARS}
-                        onChange={(yearFrom, yearTo) => change({ yearFrom, yearTo })}
-                      />
-                      <label>
-                        Max runtime (movies only)
-                        <input
-                          type="range"
-                          min="80"
-                          max="190"
-                          step="5"
-                          value={draft.maxRuntime}
-                          onChange={(event) => change({ maxRuntime: Number(event.target.value) })}
-                        />
-                        <strong>{draft.maxRuntime} min</strong>
-                      </label>
-                      <ChipSelect
-                        label="Genre"
-                        options={genres.map((genre) => ({ value: genre, label: genre }))}
-                        selected={draft.genres}
-                        max={MAX_GENRES}
-                        onChange={(selectedGenres) => change({ genres: selectedGenres })}
-                      />
-                      <ChipSelect
-                        label="Mood"
-                        options={moods.map((mood) => ({ value: mood, label: moodLabels[mood] }))}
-                        selected={draft.moods}
-                        onChange={(selectedMoods) => change({ moods: selectedMoods as Mood[] })}
-                      />
-                    </div>
-                  )}
-                </FiltersSheet>
-
-
-                <div className="roulette-stage" aria-live="polite">
-                  {rouletteMovies.length ? (
-                    <>
-                      <RouletteStage
-                        items={rouletteMovies}
-                        activeIndex={roulette.activeIndex}
-                        spinning={roulette.spinning}
-                        selectedId={roulette.selectedId}
-                        label={roulette.spinning ? "Choosing..." : "Spin roulette"}
-                        disabled={roulette.spinning}
-                        onSpin={roulette.spin}
-                        secondary={
-                          selectedMovie &&
-                          !pick.open &&
-                          !pick.waiting && (
-                            <button type="button" className="view-pick" onClick={pick.show}>
-                              View pick
-                            </button>
-                          )
-                        }
-                      />
-                    </>
-                  ) : (
-                    <EmptyState title="No titles match" body="Loosen a filter and the roulette wheel will behave itself again." />
-                  )}
-                </div>
-
-                {selectedMovie && pick.open && (
-                  <PickWindow
-                    flyFrom=".coverflow.landed .cover-tile.middle img"
-                    title={selectedMovie.title}
-                    altTitle={altTitle(selectedMovie.title, selectedMovie.englishTitle)}
-                    posterUrl={selectedMovie.posterUrl}
-                    imdbId={selectedMovie.imdbId}
-                    meta={[titleMeta(selectedMovie, " · "), selectedMovie.genres.slice(0, 2).join(", ")]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    synopsis={selectedMovie.synopsis}
-                    onClose={pick.close}
-                  >
-                    {selectedMovie.trailerUrl && <TrailerButton onClick={() => setTrailerMovie(selectedMovie)} />}
-                    <button
-                      onClick={() => {
-                        pick.close();
-                        updateMovie(selectedMovie.id, (movie) => ({
-                          ...movie,
-                          status: "watched",
-                          watchedAt: movie.watchedAt ?? todayIso(),
-                        }));
-                      }}
-                    >
-                      {selectedMovie.kind === "series" ? "Mark finished" : "Mark watched"}
-                    </button>
-                  </PickWindow>
-                )}
-              </section>
-            )}
-
-          </>
-        )}
-
-        {user && !showSetup && discoverVisited && (
-          <div className="tonight-fill" hidden={activeView !== "tonight" || tonightMode !== "discover"}>
-            <DiscoverView
-              saved={movies}
-              onSave={(candidate) => cloudMovies.add(candidate, user.id)}
-              onTrailer={setTrailerMovie}
-              onReady={markDiscoverReady}
-              onSpinSource={setTonightMode}
+                  : undefined
+              }
             />
+            <TonightHome
+              card={heroCard}
+              note={heroNote}
+              onOpenCard={() => {
+                if (shownPick) setPickOpen(true);
+                else if (bestTonight) setViewMovieId(bestTonight.id);
+              }}
+              filters={
+                source && (
+                  <FilterCard
+                    key={source}
+                    open={flipped}
+                    rows={source === "list" ? listRows : discover.filterRows}
+                    canReset={source === "list" ? JSON.stringify(filters) !== JSON.stringify(DEFAULT_ROULETTE_FILTERS) : discover.canReset}
+                    onReset={source === "list" ? () => setFilters(DEFAULT_ROULETTE_FILTERS) : discover.resetFilters}
+                  />
+                )
+              }
+              flipped={flipped}
+              onFlip={() => setFlipped((current) => !current)}
+              source={source}
+              dealing={dealing?.posters ?? null}
+              onDealt={land}
+              onSpin={spinFrom}
+              waiting={rouletteMovies.length}
+              locked={!user}
+              onSignIn={openSignIn}
+            />
+            {source === "new" && discover.sample && (
+              <p className="home-sample">Showing sample picks. Live movie search isn&apos;t set up here.</p>
+            )}
+
+            {pickOpen && listPick && (
+              <PickWindow
+                flyFrom=".home-hero img"
+                title={listPick.title}
+                altTitle={altTitle(listPick.title, listPick.englishTitle)}
+                posterUrl={listPick.posterUrl}
+                imdbId={listPick.imdbId}
+                meta={[titleMeta(listPick, " · "), listPick.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
+                synopsis={listPick.synopsis}
+                onClose={() => setPickOpen(false)}
+              >
+                {listPick.trailerUrl && <TrailerButton onClick={() => setTrailerMovie(listPick)} />}
+                <button
+                  onClick={() => {
+                    setPickOpen(false);
+                    updateMovie(listPick.id, (movie) => ({
+                      ...movie,
+                      status: "watched",
+                      watchedAt: movie.watchedAt ?? todayIso(),
+                    }));
+                  }}
+                >
+                  {listPick.kind === "series" ? "Mark finished" : "Mark watched"}
+                </button>
+              </PickWindow>
+            )}
+            {pickOpen && newPick && (
+              <DiscoverPick
+                movie={newPick}
+                signedIn={Boolean(user)}
+                added={addedId === newPick.id}
+                onSave={(candidate) => cloudMovies.add(candidate, user?.id ?? "")}
+                onAdded={() => setAddedId(newPick.id)}
+                onSignIn={openSignIn}
+                onTrailer={setTrailerMovie}
+                onClose={() => setPickOpen(false)}
+              />
+            )}
           </div>
         )}
 
@@ -1132,18 +1112,30 @@ function App() {
                     years={ALL_YEARS}
                     onChange={(yearFrom, yearTo) => change({ yearFrom, yearTo })}
                   />
-                  <label>
-                    Max runtime (movies only)
-                    <input
-                      type="range"
-                      min="10"
-                      max={DEFAULT_WATCHLIST_MAX_RUNTIME}
-                      step="5"
-                      value={draft.maxRuntime}
-                      onChange={(event) => change({ maxRuntime: Number(event.target.value) })}
-                    />
-                    <strong>{draft.maxRuntime >= DEFAULT_WATCHLIST_MAX_RUNTIME ? "Any" : `${draft.maxRuntime} min`}</strong>
-                  </label>
+                  {/* The slider for the kind that is filtered out is left off. */}
+                  <LengthFilter
+                    film={
+                      draft.type === "series"
+                        ? undefined
+                        : {
+                            value: draft.maxRuntime,
+                            min: 10,
+                            max: DEFAULT_WATCHLIST_MAX_RUNTIME,
+                            anyAtMax: true,
+                            onChange: (maxRuntime) => change({ maxRuntime }),
+                          }
+                    }
+                    episode={
+                      draft.type === "movie"
+                        ? undefined
+                        : {
+                            value: draft.maxEpisode,
+                            min: MIN_EPISODE_MINUTES,
+                            max: MAX_EPISODE_MINUTES,
+                            onChange: (maxEpisode) => change({ maxEpisode }),
+                          }
+                    }
+                  />
                   <ChipSelect
                     label="Genre"
                     options={genres.map((genre) => ({ value: genre, label: genre }))}
@@ -1265,15 +1257,20 @@ function App() {
       <TabDock
         items={dockViews.map((item) => ({ id: item, label: viewLabels[item], icon: dockIcons[item] }))}
         active={dockViewFor(activeView)}
-        onSelect={(item) => setView(item as View)}
+        onSelect={(item) => {
+          if (item === "tonight" && activeView === "tonight" && !dealing) resetDeal();
+          setView(item as View);
+        }}
       />
 
       {manualOpen && <ManualMovieModal onClose={() => setManualOpen(false)} onAdd={addMovie} />}
       {accountOpen && (
         <AccountModal
           recovering={passwordRecovery}
+          problem={signInProblem}
           onClose={() => {
             setAccountOpen(false);
+            clearSignInProblem();
             clearPasswordRecovery();
           }}
         />
@@ -1392,36 +1389,37 @@ const searchKinds: { value: SearchKind; label: string }[] = [
   { value: "series", label: "Series" },
 ];
 
-// Tonight's top row: the Recommendation / Spin pill and a round search button. The
+// The top row of Tonight's first screen: its name and a round search button. The
 // button opens into the full search bar, which grows out of it across the row.
-function TonightBar({
-  page,
-  onPage,
-  search,
-}: {
-  page: TonightPage;
-  onPage: (page: TonightPage) => void;
-  search: AddMovieBarProps;
-}) {
+function TonightBar({ onReset, search }: { onReset?: () => void; search?: AddMovieBarProps }) {
   const [open, setOpen] = useState(false);
   const close = () => {
-    search.setQuery("");
+    search?.setQuery("");
     setOpen(false);
   };
   // After adding a title the search text is cleared; if nobody is typing, fold it away.
-  const previousQuery = useRef(search.query);
+  const query = search?.query ?? "";
+  const previousQuery = useRef(query);
   useEffect(() => {
     const wasTyped = Boolean(previousQuery.current);
-    previousQuery.current = search.query;
-    if (open && wasTyped && !search.query && document.activeElement?.tagName !== "INPUT") setOpen(false);
-  }, [open, search.query]);
+    previousQuery.current = query;
+    if (open && wasTyped && !query && document.activeElement?.tagName !== "INPUT") setOpen(false);
+  }, [open, query]);
 
   return (
     <div className="tonight-bar">
-      <div className="tonight-pill" inert={open}>
-        <SegmentedToggle label="Tonight" options={tonightPages} value={page} onChange={onPage} />
+      <div className="tonight-title" inert={open}>
+        <h2>Tonight</h2>
+        {onReset && (
+          <button type="button" className="reset-button" aria-label="Back to the best match" onClick={onReset}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+              <path d="M3.5 4v4h4" />
+            </svg>
+          </button>
+        )}
       </div>
-      {open ? (
+      {!search ? null : open ? (
         <div className="tonight-search">
           <AddMovieBar {...search} autoFocus onDismiss={close} />
         </div>
@@ -1884,17 +1882,21 @@ function TrailerModal({ movie, onClose }: { movie: { title: string; trailerUrl?:
 
 function AccountModal({
   recovering,
+  problem,
   onClose,
 }: {
   recovering: boolean;
+  problem: SignInProblem;
   onClose: () => void;
 }) {
-  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot" | "code">(problem?.mode ?? "signin");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(problem?.message ?? "");
   const [notice, setNotice] = useState("");
+  // The email a reset was sent to (the code step needs it).
+  const [resetEmail, setResetEmail] = useState("");
 
-  const switchMode = (next: "signin" | "signup" | "forgot") => {
+  const switchMode = (next: "signin" | "signup" | "forgot" | "code") => {
     setMode(next);
     setError("");
     setNotice("");
@@ -1942,6 +1944,18 @@ function AccountModal({
     );
   }
 
+  const continueWithGoogle = async () => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const result = await signInWithGoogle();
+    // On success the browser is already on its way to Google.
+    if (!result.ok) {
+      setError(result.message);
+      setBusy(false);
+    }
+  };
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -1959,7 +1973,19 @@ function AccountModal({
         setError(result.message);
         return;
       }
-      setNotice("If that email has an account, a reset link is on its way. Open it on this device.");
+      setResetEmail(emailValue);
+      setMode("code");
+      setNotice(
+        `If ${emailValue} has an account, an email is on its way. Type its code below. If it only has a link, open the link in this same browser.`,
+      );
+      return;
+    }
+
+    if (mode === "code") {
+      // A good code fires the recovery event, which swaps this window for "Choose a new password".
+      const result = await verifyResetCode(resetEmail, String(form.get("code") || ""));
+      setBusy(false);
+      if (!result.ok) setError(result.message);
       return;
     }
 
@@ -1980,22 +2006,69 @@ function AccountModal({
     onClose();
   };
 
-  const title = mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Sign in";
+  const resendReset = async () => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const result = await requestPasswordReset(resetEmail);
+    setBusy(false);
+    if (result.ok) setNotice("Sent another email. Use the newest one.");
+    else setError(result.message);
+  };
+
+  const googleButton = (
+    <button className="google-button" type="button" disabled={busy} onClick={continueWithGoogle}>
+      <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+      </svg>
+      Continue with Google
+    </button>
+  );
+
+  if (!EMAIL_SIGN_IN) {
+    return (
+      <Modal title="Sign in" onClose={onClose}>
+        <div className="modal-form">
+          {googleButton}
+          {error && <p className="auth-message error">{error}</p>}
+        </div>
+      </Modal>
+    );
+  }
+
+  const title = { signin: "Sign in", signup: "Create your account", forgot: "Reset your password", code: "Check your email" }[mode];
+  const submitLabel = { signin: "Sign in", signup: "Sign up", forgot: "Send reset email", code: "Check code" }[mode];
 
   return (
     <Modal title={title} onClose={onClose}>
       <form className="modal-form" onSubmit={submit}>
+        {(mode === "signin" || mode === "signup") && (
+          <>
+            {googleButton}
+            <p className="auth-divider">or use your email</p>
+          </>
+        )}
         {mode === "signup" && (
           <label>
             Your name
             <input name="displayName" required maxLength={40} autoComplete="given-name" placeholder="What should your partner see?" />
           </label>
         )}
-        <label>
-          Email
-          <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
-        </label>
-        {mode !== "forgot" && (
+        {mode === "code" ? (
+          <label>
+            Code from the email
+            <input name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={12} />
+          </label>
+        ) : (
+          <label>
+            Email
+            <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
+          </label>
+        )}
+        {(mode === "signin" || mode === "signup") && (
           <label>
             Password
             <input
@@ -2015,9 +2088,14 @@ function AccountModal({
             {mode === "signin" ? "Create account" : "Back to sign in"}
           </button>
           <button className="primary-button" type="submit" disabled={busy}>
-            {busy ? "One moment..." : mode === "signup" ? "Sign up" : mode === "forgot" ? "Send reset link" : "Sign in"}
+            {busy ? "One moment..." : submitLabel}
           </button>
         </div>
+        {mode === "code" && (
+          <button type="button" className="link-button" disabled={busy} onClick={resendReset}>
+            Send the email again
+          </button>
+        )}
         {mode === "signin" && (
           <button type="button" className="link-button" onClick={() => switchMode("forgot")}>
             Forgot your password?

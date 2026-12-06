@@ -13,6 +13,8 @@ export type DiscoverFilters = {
   // Empty means "any"; otherwise a film needs at least one of these.
   genres: string[];
   maxRuntime: number;
+  // Series only: the longest average episode; the maximum means any.
+  maxEpisode: number;
 };
 
 export const CURRENT_YEAR = new Date().getFullYear();
@@ -26,6 +28,7 @@ export const defaultDiscoverFilters: DiscoverFilters = {
   yearTo: CURRENT_YEAR,
   genres: [],
   maxRuntime: 150,
+  maxEpisode: 90,
 };
 
 // Newest first, for the year dropdowns.
@@ -70,6 +73,15 @@ export const DISCOVER_GENRES = [
 ];
 
 export const MAX_DISCOVER_RUNTIME = 240;
+
+// The episode length slider runs from MIN to MAX; at MAX it filters nothing.
+export const MIN_EPISODE_MINUTES = 20;
+export const MAX_EPISODE_MINUTES = 90;
+export const episodeText = (minutes: number) => (minutes >= MAX_EPISODE_MINUTES ? "Any" : `Up to ${minutes} min`);
+
+// A series whose episode length is unknown (0) is never left out.
+export const episodeFits = (item: { kind?: string; runtime: number }, longest: number) =>
+  item.kind !== "series" || longest >= MAX_EPISODE_MINUTES || !item.runtime || item.runtime <= longest;
 
 // Languages the cross-check can report that are not in the browse list.
 const OTHER_LANGUAGE_NAMES: Record<string, string> = {
@@ -170,7 +182,8 @@ export const discoverMovies = async (
   exclude?: (movie: MovieCandidate) => boolean,
 ): Promise<DiscoverResult> => {
   // Films that are not out yet are never offered.
-  const keep = (movie: MovieCandidate) => !isUpcomingCandidate(movie) && !exclude?.(movie);
+  const keep = (movie: MovieCandidate) =>
+    !isUpcomingCandidate(movie) && !exclude?.(movie) && episodeFits(movie, filters.maxEpisode);
   if (!hasMovieProxy || !movieProxyUrl) {
     // The sample catalogue is films only.
     return { movies: filters.kind === "series" ? [] : shuffle(filterDemoCatalog(filters).filter(keep)), sample: true };
