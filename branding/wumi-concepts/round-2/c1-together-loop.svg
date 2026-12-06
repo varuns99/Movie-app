@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Together Loop symbol</title>
+  <desc id="desc">Two soft loops meet in one continuous shared center.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M66 47c-29 0-52 23-52 52v58c0 29 23 52 52 52 24 0 42-12 62-37 20 25 38 37 62 37 29 0 52-23 52-52V99c0-29-23-52-52-52-24 0-42 12-62 37-20-25-38-37-62-37Zm0 36c-9 0-16 7-16 16v58c0 9 7 16 16 16 12 0 24-10 39-29l13-16-13-16C90 93 78 83 66 83Zm124 0c9 0 16 7 16 16v58c0 9-7 16-16 16-12 0-24-10-39-29l-13-16 13-16c15-19 27-29 39-29Z"/>
+</svg>

@@ -4,6 +4,7 @@
 
 - Logo direction: Gentle Bounce, the playful Offset loop.
 - Wordmark direction: Matemasie-inspired soft block lettering, option 2.
+- App typeface: Outfit, selected from the font comparison; the custom logo lettering remains separate.
 - Palette: Aubergine, Lilac, Black.
 - Brand mood: cozy, premium, intimate, calm, with a playful lift.
 - Product context: dark-mode-first movie-night app for couples, friends, roommates, and small groups.

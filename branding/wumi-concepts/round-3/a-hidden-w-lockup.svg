@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" role="img" aria-labelledby="title">
+  <title id="title">Wumi Hidden W lockup</title>
+  <g transform="translate(8 8) scale(.94)">
+    <path fill="#000" fill-rule="evenodd" d="M63 43c-29 0-51 23-51 52v58c0 33 23 58 54 58 23 0 42-13 62-42 20 29 39 42 62 42 31 0 54-25 54-58V95c0-29-22-52-51-52-25 0-45 14-65 43-20-29-40-43-65-43Zm1 37c-9 0-16 7-16 16v57c0 12 7 20 18 20 12 0 25-12 40-34l12-18-13-18C90 88 77 80 64 80Zm128 0c9 0 16 7 16 16v57c0 12-7 20-18 20-12 0-25-12-40-34l-12-18 13-18c15-15 28-23 41-23Z"/>
+  </g>
+  <text x="278" y="174" fill="#000" font-family="Avenir Next, Avenir, Helvetica, Arial, sans-serif" font-size="152" font-weight="600" letter-spacing="0">Wumi</text>
+</svg>

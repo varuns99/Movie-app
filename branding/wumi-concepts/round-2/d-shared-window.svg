@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Shared Window symbol</title>
+  <desc id="desc">A viewing window containing two connected forms around one shared center.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M44 26h168c17 0 30 13 30 30v144c0 17-13 30-30 30H44c-17 0-30-13-30-30V56c0-17 13-30 30-30Zm22 42c-8 0-14 6-14 14v92c0 8 6 14 14 14 13 0 24-10 39-29l13-16-13-16C90 78 79 68 66 68Zm124 0c8 0 14 6 14 14v92c0 8-6 14-14 14-13 0-24-10-39-29l-13-16 13-16c15-19 26-29 39-29Z"/>
+</svg>

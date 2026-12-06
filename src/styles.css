@@ -3,10 +3,18 @@
   Flat surfaces, no gradients, no glow. Radius scale: 12px controls, 16px surfaces, pills for chips only.
 */
 
+@font-face {
+  font-family: "Outfit";
+  src: url("./assets/fonts/Outfit-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   font-family:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    "Outfit", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -177,16 +185,6 @@ h3 {
   height: 25px;
   object-fit: contain;
   object-position: left center;
-}
-
-.room-name {
-  grid-column: 2;
-  margin: 0.1rem 0 0;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .ghost-button {
@@ -439,6 +437,50 @@ input[type="range"] {
   border-radius: var(--radius-surface);
   background: var(--surface);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.search-page {
+  max-width: 640px;
+}
+
+.search-page h2 {
+  margin: 0 0 1rem;
+}
+
+.search-page .search-dropdown {
+  position: static;
+  max-height: none;
+  margin-top: 0.5rem;
+}
+
+.search-page .dropdown-list {
+  overflow: visible;
+}
+
+.search-hint {
+  color: var(--muted);
+  margin-top: 1rem;
+}
+
+.guest-search-page {
+  position: relative;
+  min-height: 16rem;
+}
+
+.guest-search-field {
+  gap: 0.75rem;
+  padding: 0 1rem;
+  color: var(--muted);
+}
+
+.guest-search-field svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.guest-search-page .signin-card {
+  top: 7rem;
 }
 
 /* A thin header: the live badge sits small in the top right corner. */
@@ -1739,15 +1781,15 @@ body {
   flex: none;
 }
 
-/* ---------- Top right: name and avatar (opens Profile), or the History button ---------- */
+/* ---------- Top right: profile avatar or History button ---------- */
 
 .profile-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  max-width: min(44vw, 12rem);
+  justify-content: center;
+  width: 44px;
   min-height: 44px;
-  padding: 0 0.4rem 0 0.9rem;
+  padding: 0;
   border-color: transparent;
   border-radius: 999px;
   color: var(--ink);
@@ -1756,15 +1798,6 @@ body {
 .profile-button:hover:not(:disabled) {
   border-color: var(--line-strong);
   background: var(--surface);
-}
-
-.profile-name {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .avatar {
@@ -1849,6 +1882,14 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
   user-select: text;
+}
+
+.profile-page-room {
+  max-width: min(100%, 24rem);
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .profile-actions {
@@ -2193,23 +2234,6 @@ body {
   gap: 1.25rem;
 }
 
-.guest-search {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 48px;
-  padding: 0 1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
-  color: var(--muted);
-  background: var(--surface);
-}
-
-.guest-search svg {
-  width: 18px;
-  height: 18px;
-}
-
 .guest-watchlist .section-heading {
   margin-bottom: 0;
 }
@@ -2257,7 +2281,7 @@ body {
   top: 9rem;
 }
 
-/* ---------- Tonight's top row: its name and the search button ---------- */
+/* ---------- Tonight's top row ---------- */
 
 .tonight-bar {
   position: relative;
@@ -2306,46 +2330,6 @@ body {
   from {
     opacity: 0;
     transform: scale(0.8) rotate(-60deg);
-  }
-}
-
-.search-toggle {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  min-height: 48px;
-  padding: 0;
-  border-color: var(--line-strong);
-  border-radius: 50%;
-  color: var(--ink);
-  background: var(--surface);
-}
-
-.search-toggle svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* The search bar covers the row, opening out of the round button on the right. */
-.tonight-search {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  animation: search-open 280ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.tonight-search .search-shell {
-  max-width: none;
-}
-
-@keyframes search-open {
-  from {
-    clip-path: inset(0 0 0 calc(100% - 48px) round 24px);
-  }
-
-  to {
-    clip-path: inset(0 0 0 0 round 12px);
   }
 }
 
@@ -2516,6 +2500,12 @@ body {
 
 .home-tile .lock-icon {
   color: var(--muted);
+}
+
+.home-tile.locked {
+  color: var(--muted);
+  background: #1b1b1d;
+  border-color: #333336;
 }
 
 /* Once a list is chosen the buttons are lower and centred. */
@@ -2763,14 +2753,6 @@ button.home-hero:active:not(:disabled),
     flex: 1 1 0;
     height: auto;
     min-height: 0;
-  }
-}
-
-/* Short phones: the button matches the smaller pill. */
-@media (max-width: 719px) and (max-height: 700px) {
-  .search-toggle {
-    width: 44px;
-    min-height: 44px;
   }
 }
 

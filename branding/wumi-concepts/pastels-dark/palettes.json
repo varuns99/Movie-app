@@ -1,0 +1,63 @@
+{
+  "logo": "Gentle Bounce",
+  "status": "Dark-mode pastel comparison; no final palette selected",
+  "palettes": [
+    {
+      "id": "H",
+      "name": "Mint & Lilac",
+      "vibe": "Soft, playful, quietly cozy.",
+      "primary": "#C8EBD8",
+      "accent": "#D6C5F4",
+      "support": "#F6CF76",
+      "ink": "#25372F",
+      "bg": "#151B18",
+      "surface": "#24312A",
+      "text": "#F3F7F4",
+      "muted": "#B7C5BD",
+      "contrast": {
+        "body": 16.16,
+        "secondaryOnSurface": 7.58,
+        "button": 7.89,
+        "primaryOnBrand": 9.8
+      }
+    },
+    {
+      "id": "I",
+      "name": "Sky & Guava",
+      "vibe": "Fresh blue, warm coral.",
+      "primary": "#C5E5F2",
+      "accent": "#F7B7AB",
+      "support": "#D8E6AC",
+      "ink": "#203A47",
+      "bg": "#151B20",
+      "surface": "#24333D",
+      "text": "#F3F7FA",
+      "muted": "#B6C5D0",
+      "contrast": {
+        "body": 16.12,
+        "secondaryOnSurface": 7.36,
+        "button": 7.01,
+        "primaryOnBrand": 9.03
+      }
+    },
+    {
+      "id": "J",
+      "name": "Butter & Periwinkle",
+      "vibe": "Warm glow, cool lavender.",
+      "primary": "#F6E59E",
+      "accent": "#BFC8F4",
+      "support": "#F4B9CD",
+      "ink": "#302D48",
+      "bg": "#1B1922",
+      "surface": "#302D40",
+      "text": "#F8F6FB",
+      "muted": "#C3BDCF",
+      "contrast": {
+        "body": 16.19,
+        "secondaryOnSurface": 7.3,
+        "button": 8.02,
+        "primaryOnBrand": 10.42
+      }
+    }
+  ]
+}

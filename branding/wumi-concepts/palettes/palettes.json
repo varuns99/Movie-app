@@ -1,0 +1,61 @@
+{
+  "logo": "Round 5 A: Gentle Bounce",
+  "status": "Palette exploration; A recommended, not yet selected",
+  "palettes": [
+    {
+      "id": "a",
+      "name": "Pine & Peach",
+      "caption": "Cozy, calm, quietly playful.",
+      "recommended": true,
+      "brand": "#24443A",
+      "accent": "#FFD0B2",
+      "support": "#BDD6C3",
+      "bg": "#141A17",
+      "surface": "#202A24",
+      "text": "#F6F7F2",
+      "muted": "#B4BFB6",
+      "contrast": {
+        "bodyOnBackground": 16.39,
+        "secondaryOnSurface": 7.81,
+        "buttonLabel": 12.54,
+        "logoOnBrand": 7.6
+      }
+    },
+    {
+      "id": "b",
+      "name": "Mulberry & Butter",
+      "caption": "More editorial, with a warm glow.",
+      "brand": "#43313D",
+      "accent": "#F4D77B",
+      "support": "#C7C9E5",
+      "bg": "#1B181C",
+      "surface": "#2B252D",
+      "text": "#F8F5F2",
+      "muted": "#C0B6C1",
+      "contrast": {
+        "bodyOnBackground": 16.19,
+        "secondaryOnSurface": 7.62,
+        "buttonLabel": 12.44,
+        "logoOnBrand": 8.51
+      }
+    },
+    {
+      "id": "c",
+      "name": "Petrol & Melon",
+      "caption": "Fresh, sociable, a little brighter.",
+      "brand": "#193D43",
+      "accent": "#FFAA91",
+      "support": "#CDDDA3",
+      "bg": "#141B1D",
+      "surface": "#233034",
+      "text": "#F4F8F6",
+      "muted": "#AFBFC0",
+      "contrast": {
+        "bodyOnBackground": 16.28,
+        "secondaryOnSurface": 7.15,
+        "buttonLabel": 9.48,
+        "logoOnBrand": 6.38
+      }
+    }
+  ]
+}

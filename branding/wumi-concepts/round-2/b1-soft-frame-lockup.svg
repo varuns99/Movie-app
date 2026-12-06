@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" role="img" aria-labelledby="title">
+  <title id="title">Wumi Soft Frame lockup</title>
+  <g transform="translate(8 8) scale(.94)">
+    <path fill="#000" fill-rule="evenodd" d="M43 30h170c17 0 31 14 31 31v134c0 17-14 31-31 31H43c-17 0-31-14-31-31V61c0-17 14-31 31-31Zm18 35c-7 0-13 6-13 13v91c0 8 6 14 14 14h31c10 0 17-5 21-14l14-31 14 31c4 9 11 14 21 14h31c8 0 14-6 14-14V78c0-7-6-13-13-13H61Z"/>
+  </g>
+  <text x="278" y="174" fill="#000" font-family="Avenir Next, Avenir, Helvetica, Arial, sans-serif" font-size="152" font-weight="600" letter-spacing="0">Wumi</text>
+</svg>

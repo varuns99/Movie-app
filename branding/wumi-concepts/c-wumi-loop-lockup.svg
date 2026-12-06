@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" role="img" aria-labelledby="title">
+  <title id="title">Wumi Loop lockup</title>
+  <g transform="translate(8 8) scale(.94)">
+    <path fill="#000" fill-rule="evenodd" d="M64 45c-26 0-46 20-46 46v70c0 28 22 50 50 50 20 0 36-10 46-27l14-25 14 25c10 17 26 27 46 27 28 0 50-22 50-50V91c0-26-20-46-46-46-29 0-50 20-64 48-14-28-35-48-64-48Zm3 35c-9 0-15 7-15 16v64c0 10 7 17 17 17 7 0 12-4 16-11l23-42-19-33c-5-8-12-11-22-11Zm122 0c9 0 15 7 15 16v64c0 10-7 17-17 17-7 0-12-4-16-11l-23-42 19-33c5-8 12-11 22-11Z"/>
+  </g>
+  <text x="278" y="174" fill="#000" font-family="Avenir Next, Avenir, Helvetica, Arial, sans-serif" font-size="152" font-weight="600" letter-spacing="0">Wumi</text>
+</svg>

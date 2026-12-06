@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wumi font comparison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0a080a; color: #f8f5f2; font-family: system-ui, sans-serif; }
+    main { max-width: 1420px; margin: auto; padding: 48px 24px 64px; }
+    .intro { max-width: 720px; margin-bottom: 36px; }
+    .eyebrow { color: #bce2d1; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    h1 { font-size: 30px; margin: 10px 0; }
+    .intro p { color: #c7b9c1; margin: 0; line-height: 1.5; }
+    .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .choice { min-width: 0; }
+    .choice h2 { font: 700 20px system-ui, sans-serif; margin: 0 0 4px; }
+    .choice > p { color: #c7b9c1; font: 14px system-ui, sans-serif; margin: 0 0 16px; }
+    .phone { min-height: 650px; background: #000; border: 1px solid #3b3039; border-radius: 8px; padding: 22px; display: flex; flex-direction: column; }
+    .nunito { font-family: 'Nunito Sans', sans-serif; }
+    .jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .outfit { font-family: 'Outfit', sans-serif; }
+    .manrope { font-family: 'Manrope', sans-serif; }
+    .sora { font-family: 'Sora', sans-serif; }
+    .logo { display: flex; align-items: center; gap: 6px; height: 35px; }
+    .logo-mark { width: 36px; height: 36px; }
+    .logo-word { width: 85px; height: 26px; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .avatar { width: 33px; height: 33px; border-radius: 50%; border: 2px solid #d8c4ff; display: grid; place-items: center; color: #d8c4ff; font-size: 13px; }
+    .title { margin: 35px 0 15px; font-size: 24px; font-weight: 700; }
+    .pick { background: #211821; border: 1px solid #43313d; border-radius: 8px; padding: 23px; }
+    .badge { color: #bce2d1; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .pick h3 { font-size: 21px; margin: 26px 0 4px; }
+    .meta { color: #c7b9c1; font-size: 14px; margin: 0; }
+    .description { color: #e4dbe1; font-size: 15px; line-height: 1.55; margin: 18px 0 20px; }
+    .match { color: #bce2d1; font-size: 14px; font-weight: 700; }
+    .action { margin-top: 18px; width: 100%; padding: 15px; border: 0; border-radius: 8px; background: #d8c4ff; color: #17101b; font: inherit; font-size: 15px; font-weight: 700; }
+    .more { display: flex; gap: 10px; margin-top: 16px; }
+    .more div { flex: 1; min-width: 0; background: #1c151c; border: 1px solid #43313d; border-radius: 8px; padding: 16px; font-size: 14px; font-weight: 700; }
+    .more span { display: block; font-weight: 400; color: #c7b9c1; font-size: 12px; margin-top: 4px; }
+    .tabs { margin-top: auto; padding-top: 36px; display: flex; justify-content: space-around; font-size: 13px; color: #c7b9c1; }
+    .tabs b { color: #d8c4ff; }
+    @media (max-width: 850px) { .choices { grid-template-columns: 1fr; max-width: 440px; } .choice { margin-bottom: 24px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="intro"><span class="eyebrow">Wumi / Typography</span><h1>More fonts for movie night.</h1><p>Your two favorites return alongside three new options. The Wumi logo stays the same.</p></div>
+  <div class="choices" id="choices"></div>
+</main>
+<script>
+  const choices = [
+    { letter: 'B', name: 'Nunito Sans', type: 'nunito', feel: 'Soft and friendly · Your favorite' },
+    { letter: 'C', name: 'Plus Jakarta Sans', type: 'jakarta', feel: 'Crisp and modern · Your favorite' },
+    { letter: 'D', name: 'Outfit', type: 'outfit', feel: 'Round, confident and playful' },
+    { letter: 'E', name: 'Manrope', type: 'manrope', feel: 'Clean, calm and compact' },
+    { letter: 'F', name: 'Sora', type: 'sora', feel: 'Distinctive and geometric' }
+  ];
+  document.getElementById('choices').innerHTML = choices.map((choice, index) => `
+    <section class="choice">
+      <h2>${choice.letter}. ${choice.name}</h2><p>${choice.feel}</p>
+      <div class="phone ${choice.type}">
+        <div class="top"><div class="logo"><svg class="logo-mark" viewBox="0 0 256 256" aria-hidden="true"><path d="M120 122C94 62 34 57 30 105C24 153 78 169 120 122C168 69 224 80 226 140C228 203 161 210 120 122Z" fill="none" stroke="#d8c4ff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="logo-word" viewBox="0 0 870 265" aria-label="Wumi"><defs><filter id="word${index}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.847  0 0 0 0 0.769  0 0 0 0 1  2.5 0 0 0 -1"/></filter></defs><image href="../public/wumi-wordmark-concept.png" width="870" height="265" filter="url(#word${index})"/></svg></div><div class="avatar">V</div></div>
+        <div class="title">Tonight</div><div class="pick"><span class="badge">Best for us tonight</span><h3>Past Lives</h3><p class="meta">2023 · 1h 46m · Drama, Romance</p><p class="description">Two childhood friends reconnect years later, and find themselves considering the choices that shaped their lives.</p><div class="match">92% match for your room</div><button class="action" type="button">View this pick</button></div>
+        <div class="more"><div>Spin our list<span>Pick something together</span></div><div>Something new<span>Explore beyond your list</span></div></div><div class="tabs"><b>Tonight</b><span>Watchlist</span><span>Profile</span></div>
+      </div>
+    </section>`).join('');
+</script>
+</body>
+</html>

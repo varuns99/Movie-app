@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" role="img" aria-labelledby="title">
+  <title id="title">Wumi Gathering W lockup</title>
+  <g transform="translate(8 16) scale(.875)">
+    <path d="M45 45 91 199 128 89 165 199 211 45" fill="none" stroke="#000" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="268" y="174" fill="#000" font-family="Avenir Next, Avenir, Helvetica, Arial, sans-serif" font-size="152" font-weight="600" letter-spacing="0">Wumi</text>
+</svg>

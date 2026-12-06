@@ -160,7 +160,7 @@ export function TonightHome({
       <button
         type="button"
         data-source={own}
-        className={chosen ? "home-tile chosen" : other ? "home-tile other" : "home-tile"}
+        className={`home-tile${chosen ? " chosen" : other ? " other" : ""}${lockedTile ? " locked" : ""}`}
         aria-label={other ? name : undefined}
         disabled={busy || (lockedTile && !onSignIn)}
         onClick={lockedTile ? onSignIn : () => onSpin(own)}

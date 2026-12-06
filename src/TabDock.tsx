@@ -15,17 +15,14 @@ export function TabDock({
   onSelect,
 }: {
   items: DockItem[];
-  active: string;
+  active: string | null;
   onSelect: (id: string) => void;
 }) {
-  const activeIndex = Math.max(
-    0,
-    items.findIndex((item) => item.id === active),
-  );
+  const activeIndex = items.findIndex((item) => item.id === active);
 
   return (
     <nav className="tab-dock" aria-label="Sections" style={{ "--tab": activeIndex } as CSSProperties}>
-      <span className="dock-highlight" aria-hidden="true" />
+      {activeIndex >= 0 && <span className="dock-highlight" aria-hidden="true" />}
       {items.map((item, index) => {
         const selected = index === activeIndex;
         return (
@@ -75,11 +72,11 @@ export function WatchlistIcon() {
   );
 }
 
-export function ProfileIcon() {
+export function SearchIcon() {
   return (
     <svg {...iconProps}>
-      <circle cx="12" cy="8.5" r="3.75" />
-      <path d="M4.5 20c.9-3.7 3.9-5.75 7.5-5.75s6.6 2.05 7.5 5.75" />
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 4.5 4.5" />
     </svg>
   );
 }

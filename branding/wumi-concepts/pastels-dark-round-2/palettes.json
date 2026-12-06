@@ -1,0 +1,45 @@
+{
+  "logo": "Gentle Bounce",
+  "status": "Selected: Aubergine, Lilac, Black",
+  "palettes": [
+    {
+      "id": "K",
+      "name": "Deep Pine & Lilac",
+      "vibe": "Cozy, grounded, softly playful.",
+      "bg": "#090E0C",
+      "surface": "#151F1A",
+      "brand": "#1B3027",
+      "lilac": "#DCC8FF",
+      "mint": "#BFE8D0",
+      "yellow": "#F5D477",
+      "text": "#F5F7F3",
+      "muted": "#AABBB1"
+    },
+    {
+      "id": "L",
+      "name": "Aubergine & Lilac",
+      "vibe": "More intimate, rich, and cinematic.",
+      "bg": "#0D0A10",
+      "surface": "#1B1520",
+      "brand": "#2A1B32",
+      "lilac": "#D8C4FF",
+      "mint": "#BFE7D7",
+      "yellow": "#F4D47A",
+      "text": "#F7F3FA",
+      "muted": "#B9ADBF"
+    },
+    {
+      "id": "M",
+      "name": "Blue Black & Lilac",
+      "vibe": "Cooler, premium, quietly modern.",
+      "bg": "#080D12",
+      "surface": "#141D27",
+      "brand": "#172C3B",
+      "lilac": "#CFC9FF",
+      "mint": "#BDE4E1",
+      "yellow": "#F5D378",
+      "text": "#F2F6FA",
+      "muted": "#AEBCC8"
+    }
+  ]
+}

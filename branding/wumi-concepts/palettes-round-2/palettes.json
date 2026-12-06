@@ -1,0 +1,82 @@
+{
+  "logo": "Gentle Bounce",
+  "status": "Exploration; user likes original A and C; no final palette selected",
+  "palettes": [
+    {
+      "id": "D",
+      "name": "Moss & Apricot",
+      "vibe": "Earthy, tactile, relaxed.",
+      "note": "Closest to Pine & Peach, with a softer, more natural feel.",
+      "brand": "#414B35",
+      "accent": "#F5B894",
+      "support": "#D1D9AC",
+      "bg": "#191C17",
+      "surface": "#2B3026",
+      "text": "#F6F7F1",
+      "muted": "#B8C0AF",
+      "contrast": {
+        "body": 15.98,
+        "secondary": 7.21,
+        "button": 9.97,
+        "logo": 5.33
+      }
+    },
+    {
+      "id": "E",
+      "name": "Lagoon & Citron",
+      "vibe": "Sunny, optimistic, sociable.",
+      "note": "A brighter shared-night ritual. My pick for a fresh direction.",
+      "brand": "#164541",
+      "accent": "#F4DF7C",
+      "support": "#FFB5A0",
+      "bg": "#141C1B",
+      "surface": "#24332F",
+      "text": "#F4F8F4",
+      "muted": "#B4C4BD",
+      "contrast": {
+        "body": 16.16,
+        "secondary": 7.28,
+        "button": 12.95,
+        "logo": 8
+      }
+    },
+    {
+      "id": "F",
+      "name": "Marine & Ice",
+      "vibe": "Airy, composed, quietly cinematic.",
+      "note": "The coolest option; peach keeps the blue from feeling clinical.",
+      "brand": "#204657",
+      "accent": "#C7EAF0",
+      "support": "#F3BBA4",
+      "bg": "#171C1F",
+      "surface": "#293237",
+      "text": "#F4F7F8",
+      "muted": "#B6C3C9",
+      "contrast": {
+        "body": 15.96,
+        "secondary": 7.25,
+        "button": 13.46,
+        "logo": 7.93
+      }
+    },
+    {
+      "id": "G",
+      "name": "Cherry & Rose",
+      "vibe": "Intimate, expressive, a little indulgent.",
+      "note": "The biggest change of mood. Mint gives the warmth some balance.",
+      "brand": "#502638",
+      "accent": "#F6B7CB",
+      "support": "#BCE2D1",
+      "bg": "#1D181B",
+      "surface": "#34282F",
+      "text": "#FAF5F7",
+      "muted": "#C7B9C1",
+      "contrast": {
+        "body": 16.24,
+        "secondary": 7.47,
+        "button": 10.47,
+        "logo": 7.49
+      }
+    }
+  ]
+}

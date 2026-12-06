@@ -6,13 +6,6 @@ export function GuestWatchlist({ onSignIn }: { onSignIn?: () => void }) {
   return (
     <section className="guest-page">
       <div className="guest-watchlist greyed" inert aria-hidden="true">
-        <div className="guest-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          Search a movie or series to add
-        </div>
         <div className="section-heading">
           <h2>Watchlist</h2>
           <span>Shared with your partner</span>

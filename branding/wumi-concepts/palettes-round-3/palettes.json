@@ -1,0 +1,57 @@
+{
+  "logo": "Gentle Bounce",
+  "status": "Pastel exploration; pending selection",
+  "palettes": [
+    {
+      "id": "H",
+      "name": "Mint & Lilac",
+      "vibe": "Fresh, playful, a little unexpected.",
+      "brand": "#C8EBD8",
+      "accent": "#D6C5F4",
+      "support": "#F6CF76",
+      "ink": "#25372F",
+      "panel": "#F1F9F3",
+      "muted": "#526459",
+      "contrast": {
+        "bodyOnPanel": 11.75,
+        "secondaryOnPanel": 5.89,
+        "button": 7.89,
+        "logoOnPrimary": 9.8
+      }
+    },
+    {
+      "id": "I",
+      "name": "Sky & Guava",
+      "vibe": "Bright, friendly, warm against cool.",
+      "brand": "#C5E5F2",
+      "accent": "#F7B7AB",
+      "support": "#D8E6AC",
+      "ink": "#203A47",
+      "panel": "#F0F8FB",
+      "muted": "#4E6570",
+      "contrast": {
+        "bodyOnPanel": 11.11,
+        "secondaryOnPanel": 5.71,
+        "button": 7.01,
+        "logoOnPrimary": 9.03
+      }
+    },
+    {
+      "id": "J",
+      "name": "Butter & Periwinkle",
+      "vibe": "Sunny, graphic, with the boldest contrast.",
+      "brand": "#F6E59E",
+      "accent": "#BFC8F4",
+      "support": "#F4B9CD",
+      "ink": "#302D48",
+      "panel": "#FFFCED",
+      "muted": "#625C48",
+      "contrast": {
+        "bodyOnPanel": 12.79,
+        "secondaryOnPanel": 6.49,
+        "button": 8.02,
+        "logoOnPrimary": 10.42
+      }
+    }
+  ]
+}

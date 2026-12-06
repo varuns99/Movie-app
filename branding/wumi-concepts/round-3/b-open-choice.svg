@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Open Choice loop</title>
+  <desc id="desc">Two open loops approach a shared center, leaving a deliberate decision gap.</desc>
+  <path fill="#000" d="M66 43c-30 0-53 23-53 53v64c0 30 23 53 53 53 26 0 46-17 66-48l17-27-30-21-18 29c-14 21-24 30-35 30-10 0-17-7-17-17V97c0-10 7-17 17-17 11 0 21 9 35 30l10 16 30-20-9-15C112 60 92 43 66 43Z"/>
+  <path fill="#000" d="M190 43c30 0 53 23 53 53v64c0 30-23 53-53 53-26 0-46-17-66-48l-17-27 30-21 18 29c14 21 24 30 35 30 10 0 17-7 17-17V97c0-10-7-17-17-17-11 0-21 9-35 30l-10 16-30-20 9-15c20-31 40-48 66-48Z"/>
+</svg>

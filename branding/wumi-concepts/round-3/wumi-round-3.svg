@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="984" viewBox="0 0 1600 984"><defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="1600" height="984" fill="#f7f7f4"/><text x="60" y="78" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#161616">Wumi — making the loop ownable</text><text x="60" y="116" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#6b6b6b">Three ways to move beyond a generic infinity symbol</text><rect x="60" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#161616" stroke-width="2"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="90" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c0-title">Hidden W loop</title>
+  <desc id="c0-desc">Two connected loops whose lower silhouette resolves into a soft W.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M63 43c-29 0-51 23-51 52v58c0 33 23 58 54 58 23 0 42-13 62-42 20 29 39 42 62 42 31 0 54-25 54-58V95c0-29-22-52-51-52-25 0-45 14-65 43-20-29-40-43-65-43Zm1 37c-9 0-16 7-16 16v57c0 12 7 20 18 20 12 0 25-12 40-34l12-18-13-18C90 88 77 80 64 80Zm128 0c9 0 16 7 16 16v57c0 12-7 20-18 20-12 0-25-12-40-34l-12-18 13-18c15-15 28-23 41-23Z"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 760 256" x="90" y="514" width="414.667" height="120" preserveAspectRatio="xMidYMid meet">
+  <title id="l0-title">Wumi Hidden W lockup</title>
+  <g transform="translate(8 8) scale(.94)">
+    <path fill="#000" fill-rule="evenodd" d="M63 43c-29 0-51 23-51 52v58c0 33 23 58 54 58 23 0 42-13 62-42 20 29 39 42 62 42 31 0 54-25 54-58V95c0-29-22-52-51-52-25 0-45 14-65 43-20-29-40-43-65-43Zm1 37c-9 0-16 7-16 16v57c0 12 7 20 18 20 12 0 25-12 40-34l12-18-13-18C90 88 77 80 64 80Zm128 0c9 0 16 7 16 16v57c0 12-7 20-18 20-12 0-25-12-40-34l-12-18 13-18c15-15 28-23 41-23Z"/>
+  </g>
+  <text x="278" y="174" fill="#000" font-family="Avenir Next, Avenir, Helvetica, Arial, sans-serif" font-size="152" font-weight="600" letter-spacing="0">Wumi</text>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="90" y="660" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title id="s064-title">Hidden W loop</title>
+  <desc id="s064-desc">Two connected loops whose lower silhouette resolves into a soft W.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M63 43c-29 0-51 23-51 52v58c0 33 23 58 54 58 23 0 42-13 62-42 20 29 39 42 62 42 31 0 54-25 54-58V95c0-29-22-52-51-52-25 0-45 14-65 43-20-29-40-43-65-43Zm1 37c-9 0-16 7-16 16v57c0 12 7 20 18 20 12 0 25-12 40-34l12-18-13-18C90 88 77 80 64 80Zm128 0c9 0 16 7 16 16v57c0 12-7 20-18 20-12 0-25-12-40-34l-12-18 13-18c15-15 28-23 41-23Z"/>
+</svg>
+</g><text x="122" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="180" y="692" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title id="s032-title">Hidden W loop</title>
+  <desc id="s032-desc">Two connected loops whose lower silhouette resolves into a soft W.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M63 43c-29 0-51 23-51 52v58c0 33 23 58 54 58 23 0 42-13 62-42 20 29 39 42 62 42 31 0 54-25 54-58V95c0-29-22-52-51-52-25 0-45 14-65 43-20-29-40-43-65-43Zm1 37c-9 0-16 7-16 16v57c0 12 7 20 18 20 12 0 25-12 40-34l12-18-13-18C90 88 77 80 64 80Zm128 0c9 0 16 7 16 16v57c0 12-7 20-18 20-12 0-25-12-40-34l-12-18 13-18c15-15 28-23 41-23Z"/>
+</svg>
+</g><text x="196" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="238" y="708" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title id="s016-title">Hidden W loop</title>
+  <desc id="s016-desc">Two connected loops whose lower silhouette resolves into a soft W.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M63 43c-29 0-51 23-51 52v58c0 33 23 58 54 58 23 0 42-13 62-42 20 29 39 42 62 42 31 0 54-25 54-58V95c0-29-22-52-51-52-25 0-45 14-65 43-20-29-40-43-65-43Zm1 37c-9 0-16 7-16 16v57c0 12 7 20 18 20 12 0 25-12 40-34l12-18-13-18C90 88 77 80 64 80Zm128 0c9 0 16 7 16 16v57c0 12-7 20-18 20-12 0-25-12-40-34l-12-18 13-18c15-15 28-23 41-23Z"/>
+</svg>
+</g><text x="246" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="90.0" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">A · Hidden W</text><text x="90.0" y="808" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#161616" letter-spacing="1.5">RECOMMENDED</text><text x="90.0" y="842" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">The lower rhythm resolves into a soft W</text><text x="90.0" y="868" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">while preserving the connected-loop idea.</text><rect x="562.667" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="592.667" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c1-title">Open Choice loop</title>
+  <desc id="c1-desc">Two open loops approach a shared center, leaving a deliberate decision gap.</desc>
+  <path fill="#000" d="M66 43c-30 0-53 23-53 53v64c0 30 23 53 53 53 26 0 46-17 66-48l17-27-30-21-18 29c-14 21-24 30-35 30-10 0-17-7-17-17V97c0-10 7-17 17-17 11 0 21 9 35 30l10 16 30-20-9-15C112 60 92 43 66 43Z"/>
+  <path fill="#000" d="M190 43c30 0 53 23 53 53v64c0 30-23 53-53 53-26 0-46-17-66-48l-17-27 30-21 18 29c14 21 24 30 35 30 10 0 17-7 17-17V97c0-10-7-17-17-17-11 0-21 9-35 30l-10 16-30-20 9-15c20-31 40-48 66-48Z"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 760 256" x="592.667" y="514" width="414.667" height="120" preserveAspectRatio="xMidYMid meet">
+  <title id="l1-title">Wumi Open Choice lockup</title>
+  <g transform="translate(8 8) scale(.94)">
+    <path fill="#000" d="M66 43c-30 0-53 23-53 53v64c0 30 23 53 53 53 26 0 46-17 66-48l17-27-30-21-18 29c-14 21-24 30-35 30-10 0-17-7-17-17V97c0-10 7-17 17-17 11 0 21 9 35 30l10 16 30-20-9-15C112 60 92 43 66 43Z"/>
+    <path fill="#000" d="M190 43c30 0 53 23 53 53v64c0 30-23 53-53 53-26 0-46-17-66-48l-17-27 30-21 18 29c14 21 24 30 35 30 10 0 17-7 17-17V97c0-10-7-17-17-17-11 0-21 9-35 30l-10 16-30-20 9-15c20-31 40-48 66-48Z"/>
+  </g>
+  <text x="278" y="174" fill="#000" font-family="Avenir Next, Avenir, Helvetica, Arial, sans-serif" font-size="152" font-weight="600" letter-spacing="0">Wumi</text>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="592.667" y="660" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title id="s164-title">Open Choice loop</title>
+  <desc id="s164-desc">Two open loops approach a shared center, leaving a deliberate decision gap.</desc>
+  <path fill="#000" d="M66 43c-30 0-53 23-53 53v64c0 30 23 53 53 53 26 0 46-17 66-48l17-27-30-21-18 29c-14 21-24 30-35 30-10 0-17-7-17-17V97c0-10 7-17 17-17 11 0 21 9 35 30l10 16 30-20-9-15C112 60 92 43 66 43Z"/>
+  <path fill="#000" d="M190 43c30 0 53 23 53 53v64c0 30-23 53-53 53-26 0-46-17-66-48l-17-27 30-21 18 29c14 21 24 30 35 30 10 0 17-7 17-17V97c0-10-7-17-17-17-11 0-21 9-35 30l-10 16-30-20 9-15c20-31 40-48 66-48Z"/>
+</svg>
+</g><text x="624.667" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="682.667" y="692" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title id="s132-title">Open Choice loop</title>
+  <desc id="s132-desc">Two open loops approach a shared center, leaving a deliberate decision gap.</desc>
+  <path fill="#000" d="M66 43c-30 0-53 23-53 53v64c0 30 23 53 53 53 26 0 46-17 66-48l17-27-30-21-18 29c-14 21-24 30-35 30-10 0-17-7-17-17V97c0-10 7-17 17-17 11 0 21 9 35 30l10 16 30-20-9-15C112 60 92 43 66 43Z"/>
+  <path fill="#000" d="M190 43c30 0 53 23 53 53v64c0 30-23 53-53 53-26 0-46-17-66-48l-17-27 30-21 18 29c14 21 24 30 35 30 10 0 17-7 17-17V97c0-10-7-17-17-17-11 0-21 9-35 30l-10 16-30-20 9-15c20-31 40-48 66-48Z"/>
+</svg>
+</g><text x="698.667" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="740.667" y="708" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title id="s116-title">Open Choice loop</title>
+  <desc id="s116-desc">Two open loops approach a shared center, leaving a deliberate decision gap.</desc>
+  <path fill="#000" d="M66 43c-30 0-53 23-53 53v64c0 30 23 53 53 53 26 0 46-17 66-48l17-27-30-21-18 29c-14 21-24 30-35 30-10 0-17-7-17-17V97c0-10 7-17 17-17 11 0 21 9 35 30l10 16 30-20-9-15C112 60 92 43 66 43Z"/>
+  <path fill="#000" d="M190 43c30 0 53 23 53 53v64c0 30-23 53-53 53-26 0-46-17-66-48l-17-27 30-21 18 29c14 21 24 30 35 30 10 0 17-7 17-17V97c0-10-7-17-17-17-11 0-21 9-35 30l-10 16-30-20 9-15c20-31 40-48 66-48Z"/>
+</svg>
+</g><text x="748.667" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="592.6666666666667" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">B · Open Choice</text><text x="592.6666666666667" y="814" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">A deliberate center break turns infinity</text><text x="592.6666666666667" y="840" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">into a moment of choice and agreement.</text><rect x="1065.33" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="1095.33" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c2-title">Shared Aperture loop</title>
+  <desc id="c2-desc">Unequal connected loops contain two soft screen-shaped viewing windows.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M68 43c-32 0-56 24-56 56v58c0 32 24 56 56 56 24 0 43-12 60-34 17 22 36 34 60 34 32 0 56-24 56-56V99c0-32-24-56-56-56-25 0-44 13-60 35-16-22-35-35-60-35Zm0 38c-11 0-19 8-19 19v56c0 11 8 19 19 19 13 0 24-9 39-28l15-19-15-19C92 90 81 81 68 81Zm120 0c11 0 19 8 19 19v56c0 11-8 19-19 19-13 0-24-9-39-28l-15-19 15-19c15-19 26-28 39-28Z"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 760 256" x="1095.33" y="514" width="414.667" height="120" preserveAspectRatio="xMidYMid meet">
+  <title id="l2-title">Wumi Shared Aperture lockup</title>
+  <g transform="translate(8 8) scale(.94)">
+    <path fill="#000" fill-rule="evenodd" d="M68 43c-32 0-56 24-56 56v58c0 32 24 56 56 56 24 0 43-12 60-34 17 22 36 34 60 34 32 0 56-24 56-56V99c0-32-24-56-56-56-25 0-44 13-60 35-16-22-35-35-60-35Zm0 38c-11 0-19 8-19 19v56c0 11 8 19 19 19 13 0 24-9 39-28l15-19-15-19C92 90 81 81 68 81Zm120 0c11 0 19 8 19 19v56c0 11-8 19-19 19-13 0-24-9-39-28l-15-19 15-19c15-19 26-28 39-28Z"/>
+  </g>
+  <text x="278" y="174" fill="#000" font-family="Avenir Next, Avenir, Helvetica, Arial, sans-serif" font-size="152" font-weight="600" letter-spacing="0">Wumi</text>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="1095.33" y="660" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title id="s264-title">Shared Aperture loop</title>
+  <desc id="s264-desc">Unequal connected loops contain two soft screen-shaped viewing windows.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M68 43c-32 0-56 24-56 56v58c0 32 24 56 56 56 24 0 43-12 60-34 17 22 36 34 60 34 32 0 56-24 56-56V99c0-32-24-56-56-56-25 0-44 13-60 35-16-22-35-35-60-35Zm0 38c-11 0-19 8-19 19v56c0 11 8 19 19 19 13 0 24-9 39-28l15-19-15-19C92 90 81 81 68 81Zm120 0c11 0 19 8 19 19v56c0 11-8 19-19 19-13 0-24-9-39-28l-15-19 15-19c15-19 26-28 39-28Z"/>
+</svg>
+</g><text x="1127.33" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="1185.33" y="692" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title id="s232-title">Shared Aperture loop</title>
+  <desc id="s232-desc">Unequal connected loops contain two soft screen-shaped viewing windows.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M68 43c-32 0-56 24-56 56v58c0 32 24 56 56 56 24 0 43-12 60-34 17 22 36 34 60 34 32 0 56-24 56-56V99c0-32-24-56-56-56-25 0-44 13-60 35-16-22-35-35-60-35Zm0 38c-11 0-19 8-19 19v56c0 11 8 19 19 19 13 0 24-9 39-28l15-19-15-19C92 90 81 81 68 81Zm120 0c11 0 19 8 19 19v56c0 11-8 19-19 19-13 0-24-9-39-28l-15-19 15-19c15-19 26-28 39-28Z"/>
+</svg>
+</g><text x="1201.33" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 256 256" x="1243.33" y="708" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title id="s216-title">Shared Aperture loop</title>
+  <desc id="s216-desc">Unequal connected loops contain two soft screen-shaped viewing windows.</desc>
+  <path fill="#000" fill-rule="evenodd" d="M68 43c-32 0-56 24-56 56v58c0 32 24 56 56 56 24 0 43-12 60-34 17 22 36 34 60 34 32 0 56-24 56-56V99c0-32-24-56-56-56-25 0-44 13-60 35-16-22-35-35-60-35Zm0 38c-11 0-19 8-19 19v56c0 11 8 19 19 19 13 0 24-9 39-28l15-19-15-19C92 90 81 81 68 81Zm120 0c11 0 19 8 19 19v56c0 11-8 19-19 19-13 0-24-9-39-28l-15-19 15-19c15-19 26-28 39-28Z"/>
+</svg>
+</g><text x="1251.33" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="1095.3333333333335" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">C · Shared Aperture</text><text x="1095.3333333333335" y="814" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">Two screen-like windows and unequal tension</text><text x="1095.3333333333335" y="840" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">make the shared loop feel more ownable.</text></svg>

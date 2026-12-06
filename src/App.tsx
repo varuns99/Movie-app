@@ -29,6 +29,7 @@ import { altTitle, cardMeta, isSameItem, lengthText, titleKey, titleMeta } from 
 import { normalizeTrailerUrl } from "./trailers";
 import { Avatar } from "./Avatar";
 import { GuestWatchlist } from "./GuestWatchlist";
+import { SignInCard } from "./SignInCard";
 import { ProfilePage } from "./ProfilePage";
 import { SearchPreview } from "./SearchPreview";
 import { TonightHome, type HeroCard, type HeroNote } from "./TonightHome";
@@ -36,7 +37,7 @@ import { FilterCard, type FilterRow } from "./FilterCard";
 import { DiscoverPick } from "./DiscoverPick";
 import { useDiscover, type DiscoverItem } from "./useDiscover";
 import { useDeal, type SpinSource } from "./useDeal";
-import { HistoryIcon, ProfileIcon, TabDock, TonightIcon, WatchlistIcon } from "./TabDock";
+import { HistoryIcon, SearchIcon, TabDock, TonightIcon, WatchlistIcon } from "./TabDock";
 import { TrailerButton } from "./TrailerButton";
 import { PickWindow } from "./PickWindow";
 import { SplashScreen } from "./SplashScreen";
@@ -304,24 +305,25 @@ const DEFAULT_WATCHLIST_FILTERS: WatchlistFilters = {
   sort: "added-desc",
 };
 
-type View = "tonight" | "watchlist" | "history" | "profile";
+type View = "tonight" | "watchlist" | "history" | "search" | "profile";
 // In page order: a section slides in from the side it is on. History is a page
 // inside Watchlist (opened from the clock at the top right).
-const views: View[] = ["tonight", "watchlist", "history", "profile"];
+const views: View[] = ["tonight", "watchlist", "history", "search", "profile"];
 // The sections in the bottom bar.
-type DockView = "tonight" | "watchlist" | "profile";
-const dockViews: DockView[] = ["tonight", "watchlist", "profile"];
-const dockViewFor = (view: View): DockView => (view === "history" ? "watchlist" : view);
+type DockView = "tonight" | "watchlist" | "search";
+const dockViews: DockView[] = ["tonight", "watchlist", "search"];
+const dockViewFor = (view: View): DockView | null => (view === "history" ? "watchlist" : view === "profile" ? null : view);
 const viewLabels: Record<View, string> = {
   tonight: "Tonight",
   watchlist: "Watchlist",
   history: "History",
+  search: "Search",
   profile: "Profile",
 };
 const dockIcons: Record<DockView, ReactNode> = {
   tonight: <TonightIcon />,
   watchlist: <WatchlistIcon />,
-  profile: <ProfileIcon />,
+  search: <SearchIcon />,
 };
 
 
@@ -406,7 +408,9 @@ function App() {
   // Swiping sideways moves between the sections in the bottom bar (only when signed in).
   const swipe = useSwipeNavigation((direction) => {
     if (!user) return;
-    const next = dockViews[dockViews.indexOf(dockViewFor(activeView)) + direction];
+    const current = dockViewFor(activeView);
+    if (!current) return;
+    const next = dockViews[dockViews.indexOf(current) + direction];
     if (next) setView(next);
   });
 
@@ -424,7 +428,7 @@ function App() {
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (!trimmed) {
+    if (!user || !trimmed) {
       setSearchResults([]);
       setSearchError("");
       setSearchLoading(false);
@@ -470,7 +474,7 @@ function App() {
       active = false;
       window.clearTimeout(timeout);
     };
-  }, [query, movies, searchKind]);
+  }, [query, movies, searchKind, user]);
 
   const genres = useMemo(
     () => [...new Set(movies.flatMap((movie) => movie.genres))].sort((a, b) => a.localeCompare(b)),
@@ -637,7 +641,7 @@ function App() {
               : { title: `No ${discover.word} match`, body: "Widen the years or loosen a filter and try again." }
         : !user
           ? { title: "Best for us tonight", body: "Sign in to see your top match from the watchlist you share.", locked: true }
-          : { title: "Your watchlist is empty", body: "Search above to add your first movie or series. Your partner will see it too." };
+          : { title: "Your watchlist is empty", body: "Use Search to add your first movie or series. Your partner will see it too." };
 
   const changeFilters = (patch: Partial<RouletteFilters>) => setFilters((current) => ({ ...current, ...patch }));
   const listRows: FilterRow[] = [
@@ -873,18 +877,11 @@ function App() {
               <image href={`${import.meta.env.BASE_URL}wumi-wordmark-concept.png`} width="870" height="265" filter="url(#wumi-wordmark-color)" />
             </svg>
           </h1>
-          {user && <p className="room-name">{cloud.room?.name ?? "Set up your room"}</p>}
         </div>
         <div className="topbar-actions">
           {hasSupabase && !user && activeView === "tonight" && (
             <button className="signin-button" onClick={() => setAccountOpen(true)}>
               Sign in
-            </button>
-          )}
-          {user && activeView === "tonight" && (
-            <button type="button" className="profile-button" onClick={() => setView("profile")}>
-              <span className="profile-name">{myName}</span>
-              <Avatar size={32} />
             </button>
           )}
           {user && (activeView === "watchlist" || activeView === "history") && (
@@ -896,6 +893,11 @@ function App() {
               onClick={() => setView(activeView === "history" ? "watchlist" : "history")}
             >
               <HistoryIcon />
+            </button>
+          )}
+          {activeView !== "profile" && (
+            <button type="button" className="profile-button" aria-label="Open profile" onClick={() => setView("profile")}>
+              <Avatar size={32} />
             </button>
           )}
         </div>
@@ -929,26 +931,7 @@ function App() {
         {!authLoading && !showSetup && (
           // Kept in place while on other tabs, so a spin's pick is still there on return.
           <div className="tonight-screen" hidden={activeView !== "tonight"}>
-            <TonightBar
-              onReset={source && !dealing ? resetDeal : undefined}
-              search={
-                user
-                  ? {
-                      movies,
-                      onPreview: setPreviewCandidate,
-                      query,
-                      setQuery,
-                      searchLoading,
-                      searchError,
-                      searchResults,
-                      onManual: () => setManualOpen(true),
-                      onAdd: addMovie,
-                      searchKind,
-                      onSearchKind: setSearchKind,
-                    }
-                  : undefined
-              }
-            />
+            <TonightBar onReset={source && !dealing ? resetDeal : undefined} />
             <TonightHome
               card={heroCard}
               note={heroNote}
@@ -1022,8 +1005,9 @@ function App() {
           </div>
         )}
 
-        {user && !showSetup && activeView === "watchlist" && (
-          <>
+        {user && !authLoading && !showSetup && activeView === "search" && (
+          <section className="search-page">
+            <h2>Search</h2>
             <AddMovieBar
               movies={movies}
               onPreview={setPreviewCandidate}
@@ -1037,7 +1021,25 @@ function App() {
               searchKind={searchKind}
               onSearchKind={setSearchKind}
             />
+            {!query && <p className="search-hint">Find a movie or series for your watchlist.</p>}
+          </section>
+        )}
 
+        {!user && !authLoading && activeView === "search" && (
+          <section className="search-page guest-search-page">
+            <div className="greyed" inert aria-hidden="true">
+              <h2>Search</h2>
+              <div className="search-field guest-search-field">
+                <SearchIcon />
+                <span>Search a movie or series to add</span>
+              </div>
+            </div>
+            <SignInCard body="Sign in to search for movies and series to add to your shared watchlist." onSignIn={openSignIn} />
+          </section>
+        )}
+
+        {user && !showSetup && activeView === "watchlist" && (
+          <>
             <section className="taste-strip">
               {profile.watchedCount ? (
                 <>
@@ -1190,7 +1192,7 @@ function App() {
                   title={cloudActive ? "Your watchlist is empty" : "No maybes yet"}
                   body={
                     cloudActive
-                      ? "Search above to add your first movie or series. Your partner will see it too."
+                      ? "Use Search to add your first movie or series. Your partner will see it too."
                       : "Start with one comfort pick and one wild card. That is usually enough to get moving."
                   }
                 />
@@ -1251,6 +1253,7 @@ function App() {
           <ProfilePage
             name={user ? myName : undefined}
             email={user?.email ?? ""}
+            roomName={cloud.room?.name}
             onRoomSettings={() => setRoomOpen(true)}
             onSignOut={() => void signOut()}
             onSignIn={hasSupabase ? () => setAccountOpen(true) : undefined}
@@ -1293,7 +1296,7 @@ function App() {
         />
       )}
       {!splashDone && <SplashScreen ready={firstScreenReady || splashTimedOut} onDone={finishSplash} />}
-      {previewCandidate && (
+      {user && previewCandidate && (
         <SearchPreview
           candidate={previewCandidate}
           added={movies.some((movie) => isSameItem(movie, previewCandidate))}
@@ -1382,10 +1385,6 @@ type AddMovieBarProps = {
   onAdd: (candidate: MovieCandidate) => void;
   searchKind: SearchKind;
   onSearchKind: (kind: SearchKind) => void;
-  // Tonight's search opens from a button: focus it at once, and close it again when
-  // it is left empty (or with × / Escape).
-  autoFocus?: boolean;
-  onDismiss?: () => void;
 };
 
 const searchKinds: { value: SearchKind; label: string }[] = [
@@ -1394,26 +1393,10 @@ const searchKinds: { value: SearchKind; label: string }[] = [
   { value: "series", label: "Series" },
 ];
 
-// The top row of Tonight's first screen: its name and a round search button. The
-// button opens into the full search bar, which grows out of it across the row.
-function TonightBar({ onReset, search }: { onReset?: () => void; search?: AddMovieBarProps }) {
-  const [open, setOpen] = useState(false);
-  const close = () => {
-    search?.setQuery("");
-    setOpen(false);
-  };
-  // After adding a title the search text is cleared; if nobody is typing, fold it away.
-  const query = search?.query ?? "";
-  const previousQuery = useRef(query);
-  useEffect(() => {
-    const wasTyped = Boolean(previousQuery.current);
-    previousQuery.current = query;
-    if (open && wasTyped && !query && document.activeElement?.tagName !== "INPUT") setOpen(false);
-  }, [open, query]);
-
+function TonightBar({ onReset }: { onReset?: () => void }) {
   return (
     <div className="tonight-bar">
-      <div className="tonight-title" inert={open}>
+      <div className="tonight-title">
         <h2>Tonight</h2>
         {onReset && (
           <button type="button" className="reset-button" aria-label="Back to the best match" onClick={onReset}>
@@ -1424,18 +1407,6 @@ function TonightBar({ onReset, search }: { onReset?: () => void; search?: AddMov
           </button>
         )}
       </div>
-      {!search ? null : open ? (
-        <div className="tonight-search">
-          <AddMovieBar {...search} autoFocus onDismiss={close} />
-        </div>
-      ) : (
-        <button type="button" className="search-toggle" aria-label="Search a movie or series to add" onClick={() => setOpen(true)}>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="9" cy="9" r="6.25" stroke="currentColor" strokeWidth="1.8" />
-            <line x1="13.6" y1="13.6" x2="17.5" y2="17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
-      )}
     </div>
   );
 }
@@ -1455,8 +1426,6 @@ function AddMovieBar({
   onAdd,
   searchKind,
   onSearchKind,
-  autoFocus,
-  onDismiss,
 }: AddMovieBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   return (
@@ -1468,27 +1437,17 @@ function AddMovieBar({
         </svg>
         <input
           ref={inputRef}
+          aria-label="Search movies and series"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search a movie or series to add"
-          autoFocus={autoFocus}
-          onBlur={() => {
-            if (!query) onDismiss?.();
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") onDismiss?.();
-          }}
         />
-        {(query || onDismiss) && (
+        {query && (
           <button
             type="button"
             className="clear-search"
-            aria-label={query ? "Clear search" : "Close search"}
+            aria-label="Clear search"
             onClick={() => {
-              if (!query) {
-                onDismiss?.();
-                return;
-              }
               setQuery("");
               inputRef.current?.focus();
             }}

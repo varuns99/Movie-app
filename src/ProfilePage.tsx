@@ -7,6 +7,7 @@ import { SignInCard } from "./SignInCard";
 export function ProfilePage({
   name,
   email,
+  roomName,
   onRoomSettings,
   onSignOut,
   onSignIn,
@@ -15,6 +16,7 @@ export function ProfilePage({
   // Missing while signed out.
   name?: string;
   email?: string;
+  roomName?: string;
   onRoomSettings: () => void;
   onSignOut: () => void;
   // Opens the sign-in window. Omit when accounts are not set up for this site.
@@ -30,6 +32,7 @@ export function ProfilePage({
           <Avatar size={112} />
           <h2 className="profile-page-name">{signedIn ? name : "Guest"}</h2>
           <p className="profile-page-email">{signedIn ? email : "Not signed in"}</p>
+          {signedIn && <p className="profile-page-room">{roomName ? `Room: ${roomName}` : "No room yet"}</p>}
           <div className="profile-actions">
             <button type="button" onClick={onRoomSettings}>
               Room settings

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="920" viewBox="0 0 1500 920">
+  <defs>
+    <g id="mark"><path d="M120 122C94 62 34 57 30 105C24 153 78 169 120 122C168 69 224 80 226 140C228 203 161 210 120 122Z" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </defs>
+  <rect width="1500" height="920" fill="#070909"/>
+  <g font-family="Helvetica,Arial,sans-serif">
+    <text x="60" y="70" font-size="44" font-weight="700" fill="#F4F7F5">Wumi / deeper darks</text>
+    <text x="62" y="112" font-size="21" fill="#ABB8B1">Lilac stays bright while the dark foundation moves closer to black.</text>
+
+    <g transform="translate(60 170)">
+      <text x="0" y="0" font-size="17" font-weight="700" fill="#DCC8FF">K / DEEP PINE</text>
+      <text x="0" y="38" font-size="27" font-weight="700" fill="#F4F7F5">Pine and Lilac</text>
+      <text x="0" y="70" font-size="18" fill="#ABB8B1">Cozy, grounded, softly playful</text>
+      <rect y="105" width="420" height="170" rx="8" fill="#1B3027"/><g transform="translate(22 127) scale(.54)" color="#DCC8FF"><use href="#mark"/></g><text x="177" y="218" font-size="62" font-weight="600" fill="#DCC8FF">wumi</text>
+      <rect y="305" width="420" height="350" rx="8" fill="#090E0C" stroke="#151F1A" stroke-width="2"/><g transform="translate(22 323) scale(.2)" color="#DCC8FF"><use href="#mark"/></g><text x="82" y="363" font-size="24" fill="#DCC8FF">wumi</text><text x="24" y="430" font-size="32" font-weight="700" fill="#F5F7F3">Tonight, sorted.</text><text x="24" y="465" font-size="18" fill="#AABBB1">A good movie. Your favorite people.</text><rect x="24" y="515" width="372" height="54" rx="6" fill="#DCC8FF"/><text x="210" y="550" text-anchor="middle" font-size="19" font-weight="700" fill="#090E0C">Pick our movie</text><text x="24" y="620" font-size="16" fill="#BFE8D0">Tonight</text><text x="150" y="620" font-size="16" fill="#AABBB1">Watchlist</text><text x="315" y="620" font-size="16" fill="#AABBB1">You</text>
+    </g>
+
+    <g transform="translate(540 170)">
+      <text x="0" y="0" font-size="17" font-weight="700" fill="#D8C4FF">L / AUBERGINE</text>
+      <text x="0" y="38" font-size="27" font-weight="700" fill="#F4F7F5">Aubergine and Lilac</text>
+      <text x="0" y="70" font-size="18" fill="#ABB8B1">Intimate, rich, and cinematic</text>
+      <rect y="105" width="420" height="170" rx="8" fill="#2A1B32"/><g transform="translate(22 127) scale(.54)" color="#D8C4FF"><use href="#mark"/></g><text x="177" y="218" font-size="62" font-weight="600" fill="#D8C4FF">wumi</text>
+      <rect y="305" width="420" height="350" rx="8" fill="#0D0A10" stroke="#1B1520" stroke-width="2"/><g transform="translate(22 323) scale(.2)" color="#D8C4FF"><use href="#mark"/></g><text x="82" y="363" font-size="24" fill="#D8C4FF">wumi</text><text x="24" y="430" font-size="32" font-weight="700" fill="#F7F3FA">Tonight, sorted.</text><text x="24" y="465" font-size="18" fill="#B9ADBF">A good movie. Your favorite people.</text><rect x="24" y="515" width="372" height="54" rx="6" fill="#D8C4FF"/><text x="210" y="550" text-anchor="middle" font-size="19" font-weight="700" fill="#0D0A10">Pick our movie</text><text x="24" y="620" font-size="16" fill="#BFE7D7">Tonight</text><text x="150" y="620" font-size="16" fill="#B9ADBF">Watchlist</text><text x="315" y="620" font-size="16" fill="#B9ADBF">You</text>
+    </g>
+
+    <g transform="translate(1020 170)">
+      <text x="0" y="0" font-size="17" font-weight="700" fill="#CFC9FF">M / BLUE BLACK</text>
+      <text x="0" y="38" font-size="27" font-weight="700" fill="#F4F7F5">Blue Black and Lilac</text>
+      <text x="0" y="70" font-size="18" fill="#ABB8B1">Cooler, premium, quietly modern</text>
+      <rect y="105" width="420" height="170" rx="8" fill="#172C3B"/><g transform="translate(22 127) scale(.54)" color="#CFC9FF"><use href="#mark"/></g><text x="177" y="218" font-size="62" font-weight="600" fill="#CFC9FF">wumi</text>
+      <rect y="305" width="420" height="350" rx="8" fill="#080D12" stroke="#141D27" stroke-width="2"/><g transform="translate(22 323) scale(.2)" color="#CFC9FF"><use href="#mark"/></g><text x="82" y="363" font-size="24" fill="#CFC9FF">wumi</text><text x="24" y="430" font-size="32" font-weight="700" fill="#F2F6FA">Tonight, sorted.</text><text x="24" y="465" font-size="18" fill="#AEBCC8">A good movie. Your favorite people.</text><rect x="24" y="515" width="372" height="54" rx="6" fill="#CFC9FF"/><text x="210" y="550" text-anchor="middle" font-size="19" font-weight="700" fill="#080D12">Pick our movie</text><text x="24" y="620" font-size="16" fill="#BDE4E1">Tonight</text><text x="150" y="620" font-size="16" fill="#AEBCC8">Watchlist</text><text x="315" y="620" font-size="16" fill="#AEBCC8">You</text>
+    </g>
+    <text x="60" y="870" font-size="16" fill="#87958D">DARK MODE COLOR STUDY / Gentle Bounce logo. Lilac is the signature accent.</text>
+  </g>
+</svg>

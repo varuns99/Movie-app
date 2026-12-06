@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"><defs><g id="mark0"><path d="M126 126C96 48 29 62 29 115C29 169 91 177 126 126C169 63 226 70 226 129C226 199 157 208 126 126Z" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="round"/></g><g id="mark1"><path d="M107 75H77C47 75 25 97 25 127S47 179 77 179H107C137 179 159 157 159 127" fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"/><path d="M149 75H179C209 75 231 97 231 127S209 179 179 179H149C119 179 97 157 97 127" fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"/><path d="M97 127C97 97 119 75 149 75M107 75C137 75 159 97 159 127" fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"/></g><g id="mark2"><path d="M128 138L96 87C82 64 75 53 63 53C41 53 28 69 32 94L46 160C54 198 91 205 111 170L160 87C174 64 187 53 199 53C222 53 231 72 226 96L210 162C201 199 164 203 145 169L128 138Z" fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></g></defs><rect width="1200" height="1200" fill="#f7f8f5"/><g font-family="Helvetica,Arial,sans-serif"><text x="60" y="78" font-size="43" font-weight="700" fill="#171919">Wumi / beyond infinity</text><text x="62" y="117" font-size="21" fill="#59625e">Three new loop studies. Same name, different character.</text><line x1="60" y1="165" x2="1140" y2="165" stroke="#d9dcd9"/>
+ <text x="64" y="205" font-size="17" font-weight="600" fill="#737976">A / ASYMMETRIC / OPEN / EASYGOING</text>
+ <g transform="translate(60 224) scale(.78)" color="#171919"><use href="#mark0"/></g>
+ <text x="285" y="343" font-family="Avenir Next,Helvetica,Arial,sans-serif" font-weight="600" font-size="78" fill="#171919">wumi</text>
+ <rect x="636" y="235" width="150" height="150" rx="34" fill="#233d36"/>
+ <g transform="translate(650 249) scale(.48)" color="#f7f8f2"><use href="#mark0"/></g>
+ <g transform="translate(845 263) scale(.25)" color="#171919"><use href="#mark0"/></g>
+ <g transform="translate(934 279) scale(.125)" color="#171919"><use href="#mark0"/></g>
+ <g transform="translate(997 287) scale(.0625)" color="#171919"><use href="#mark0"/></g>
+ <text x="846" y="365" font-size="15" fill="#737976">64</text><text x="935" y="365" font-size="15" fill="#737976">32</text><text x="998" y="365" font-size="15" fill="#737976">16 px</text>
+ <text x="65" y="439" font-size="22" font-weight="600" fill="#171919">Offset</text>
+ <text x="285" y="439" font-size="18" fill="#59625e">One small loop, one generous loop. A more individual silhouette.</text><line x1="60" y1="470" x2="1140" y2="470" stroke="#d9dcd9"/>
+ <text x="64" y="510" font-size="17" font-weight="600" fill="#737976">B / CONNECTED / TACTILE / STRUCTURED</text>
+ <g transform="translate(60 529) scale(.78)" color="#171919"><use href="#mark1"/></g>
+ <text x="285" y="648" font-family="Avenir Next,Helvetica,Arial,sans-serif" font-weight="600" font-size="78" fill="#171919">wumi</text>
+ <rect x="636" y="540" width="150" height="150" rx="34" fill="#233d36"/>
+ <g transform="translate(650 554) scale(.48)" color="#f7f8f2"><use href="#mark1"/></g>
+ <g transform="translate(845 568) scale(.25)" color="#171919"><use href="#mark1"/></g>
+ <g transform="translate(934 584) scale(.125)" color="#171919"><use href="#mark1"/></g>
+ <g transform="translate(997 592) scale(.0625)" color="#171919"><use href="#mark1"/></g>
+ <text x="846" y="670" font-size="15" fill="#737976">64</text><text x="935" y="670" font-size="15" fill="#737976">32</text><text x="998" y="670" font-size="15" fill="#737976">16 px</text>
+ <text x="65" y="744" font-size="22" font-weight="600" fill="#171919">Linked</text>
+ <text x="285" y="744" font-size="18" fill="#59625e">Two rounded links share one central opening.</text><line x1="60" y1="775" x2="1140" y2="775" stroke="#d9dcd9"/>
+ <text x="64" y="815" font-size="17" font-weight="600" fill="#737976">C / LETTER-LED / SOFT / EXPRESSIVE</text>
+ <g transform="translate(60 834) scale(.78)" color="#171919"><use href="#mark2"/></g>
+ <text x="285" y="953" font-family="Avenir Next,Helvetica,Arial,sans-serif" font-weight="600" font-size="78" fill="#171919">wumi</text>
+ <rect x="636" y="845" width="150" height="150" rx="34" fill="#233d36"/>
+ <g transform="translate(650 859) scale(.48)" color="#f7f8f2"><use href="#mark2"/></g>
+ <g transform="translate(845 873) scale(.25)" color="#171919"><use href="#mark2"/></g>
+ <g transform="translate(934 889) scale(.125)" color="#171919"><use href="#mark2"/></g>
+ <g transform="translate(997 897) scale(.0625)" color="#171919"><use href="#mark2"/></g>
+ <text x="846" y="975" font-size="15" fill="#737976">64</text><text x="935" y="975" font-size="15" fill="#737976">32</text><text x="998" y="975" font-size="15" fill="#737976">16 px</text>
+ <text x="65" y="1049" font-size="22" font-weight="600" fill="#171919">Looped W</text>
+ <text x="285" y="1049" font-size="18" fill="#59625e">A rounded W with returning loops and a deep upper notch.</text><text x="62" y="1167" font-size="15" fill="#737976">ROUND 04 / Exploratory marks and typography. Green is a context preview, not a final palette.</text></g></svg>
