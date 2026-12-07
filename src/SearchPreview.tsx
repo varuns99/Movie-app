@@ -3,8 +3,6 @@ import { languageName, loadMovieDetails } from "./discover";
 import { PickWindow } from "./PickWindow";
 import { isUpcomingCandidate, releaseLabel } from "./releaseDates";
 import { altTitle, titleMeta } from "./titles";
-import { TrailerButton } from "./TrailerButton";
-import { normalizeTrailerUrl } from "./trailers";
 import type { MovieCandidate } from "./types";
 
 type Props = {
@@ -13,7 +11,6 @@ type Props = {
   added: boolean;
   // Resolves to true when it was added.
   onAdd: (movie: MovieCandidate) => Promise<boolean>;
-  onTrailer: (movie: MovieCandidate) => void;
   onClose: () => void;
   // CSS selector of the result's poster, so the poster flies from there.
   flyFrom?: string;
@@ -22,7 +19,7 @@ type Props = {
 // A search result opened in a window before adding it: the full description,
 // trailer and IMDb link (fetched as a movie or a series, whichever it is), and an
 // "Add to watchlist" button.
-export function SearchPreview({ candidate, added, onAdd, onTrailer, onClose, flyFrom }: Props) {
+export function SearchPreview({ candidate, added, onAdd, onClose, flyFrom }: Props) {
   const [details, setDetails] = useState<MovieCandidate | null>(null);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -46,7 +43,6 @@ export function SearchPreview({ candidate, added, onAdd, onTrailer, onClose, fly
 
   const movie = details ?? candidate;
   const upcoming = isUpcomingCandidate(movie);
-  const trailer = normalizeTrailerUrl(movie.trailerUrl);
 
   return (
     <PickWindow
@@ -56,35 +52,29 @@ export function SearchPreview({ candidate, added, onAdd, onTrailer, onClose, fly
       posterUrl={candidate.posterUrl}
       imdbId={movie.imdbId}
       meta={titleMeta(movie, " · ")}
-      details={
-        <div className="view-details">
-          {upcoming && <p className="upcoming-note">Not out yet ({releaseLabel(movie.releaseDate, movie.year)}).</p>}
-          {movie.genres.length > 0 && <p className="chip-row">{movie.genres.join(" · ")}</p>}
-          {movie.language && (
-            <p className="meta-row">
-              <span>{languageName(movie.language)}</span>
-            </p>
-          )}
-        </div>
-      }
+      trailerUrl={movie.trailerUrl}
+      subline={[movie.genres.slice(0, 2).join(", "), movie.language ? languageName(movie.language) : ""]
+        .filter(Boolean)
+        .join(" · ")}
+      details={upcoming && <p className="upcoming-note">Not out yet ({releaseLabel(movie.releaseDate, movie.year)}).</p>}
       synopsis={movie.synopsis}
       loadingSynopsis={loading}
       onClose={onClose}
       flyFrom={flyFrom}
-    >
-      <button
-        type="button"
-        className="primary-button"
-        disabled={added || adding}
-        onClick={async () => {
-          setAdding(true);
-          await onAdd(movie);
-          setAdding(false);
-        }}
-      >
-        {added ? "On your watchlist" : adding ? "Adding..." : "Add to watchlist"}
-      </button>
-      {trailer && <TrailerButton onClick={() => onTrailer(movie)} />}
-    </PickWindow>
+      primary={
+        <button
+          type="button"
+          className="primary-button"
+          disabled={added || adding}
+          onClick={async () => {
+            setAdding(true);
+            await onAdd(movie);
+            setAdding(false);
+          }}
+        >
+          {added ? "On your watchlist" : adding ? "Adding..." : "Add to watchlist"}
+        </button>
+      }
+    />
   );
 }

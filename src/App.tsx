@@ -31,13 +31,12 @@ import { AGE_REQUIRED, PRIVACY_URL } from "./brand";
 import { ALL_YEARS, CURRENT_YEAR, DISCOVER_LANGUAGES, FIRST_YEAR, MAX_GENRES, fetchMovieInfo, languageName, MAX_EPISODE_MINUTES, MIN_EPISODE_MINUTES, episodeFits, episodeText } from "./discover";
 import { LengthFilter } from "./LengthFilter";
 import { ChipSelect } from "./ChipSelect";
-import { EmptyState } from "./EmptyState";
-import { FiltersSheet } from "./FiltersSheet";
 import { listSummary, yearSummary } from "./filterText";
-import { altTitle, cardMeta, isSameItem, lengthText, titleKey, titleMeta } from "./titles";
+import { altTitle, isSameItem, lengthText, titleKey, titleMeta } from "./titles";
 import { normalizeTrailerUrl } from "./trailers";
 import { Avatar } from "./Avatar";
 import { GuestWatchlist } from "./GuestWatchlist";
+import { WatchlistView, type WatchTab } from "./WatchlistView";
 import { SignInCard } from "./SignInCard";
 import { ProfilePage } from "./ProfilePage";
 import { SearchPreview } from "./SearchPreview";
@@ -46,8 +45,7 @@ import { FilterCard, type FilterRow } from "./FilterCard";
 import { DiscoverPick } from "./DiscoverPick";
 import { useDiscover, type DiscoverItem } from "./useDiscover";
 import { useDeal, type SpinSource } from "./useDeal";
-import { HistoryIcon, SearchIcon, TabDock, TonightIcon, WatchlistIcon } from "./TabDock";
-import { TrailerButton } from "./TrailerButton";
+import { SearchIcon, TabDock, TonightIcon, WatchlistIcon } from "./TabDock";
 import { PickWindow } from "./PickWindow";
 import { SplashScreen } from "./SplashScreen";
 import { YearRange } from "./YearRange";
@@ -117,13 +115,6 @@ const averageRating = (movie: Movie) => {
 const ratingProgress = (movie: Movie, members: Member[]) => {
   const waiting = members.filter((member) => !movie.ratings[member.id]);
   return { complete: waiting.length === 0, waitingFor: waiting.map((member) => member.displayName) };
-};
-
-const ratingLine = (movie: Movie, members: Member[]) => {
-  const scores = members.map((member) => `${member.displayName}: ${movie.ratings[member.id]?.score ?? "-"}`).join(" / ");
-  const avg = averageRating(movie);
-  if (!avg) return scores;
-  return `${scores} • Avg ${avg.toFixed(1)}${ratingProgress(movie, members).complete ? "" : "*"}`;
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
@@ -229,7 +220,8 @@ const filterMovies = (movies: Movie[], filters: RouletteFilters, isUnreleased: (
     return true;
   });
 
-type WatchStatusFilter = "any" | "watched" | "unwatched" | "unreleased";
+// Watched or not is chosen by the two tabs; this only narrows "To watch".
+type WatchStatusFilter = "any" | "unreleased";
 type WatchlistSort =
   | "added-desc"
   | "added-asc"
@@ -311,21 +303,20 @@ const DEFAULT_WATCHLIST_FILTERS: WatchlistFilters = {
   status: "any",
   maxRuntime: DEFAULT_WATCHLIST_MAX_RUNTIME,
   maxEpisode: MAX_EPISODE_MINUTES,
-  sort: "added-desc",
+  // Best match first. In "Watched" this means most recently watched.
+  sort: "match-desc",
 };
 
-type View = "tonight" | "watchlist" | "history" | "search" | "profile";
-// In page order: a section slides in from the side it is on. History is a page
-// inside Watchlist (opened from the clock at the top right).
-const views: View[] = ["tonight", "watchlist", "history", "search", "profile"];
+type View = "tonight" | "watchlist" | "search" | "profile";
+// In page order: a section slides in from the side it is on.
+const views: View[] = ["tonight", "watchlist", "search", "profile"];
 // The sections in the bottom bar.
 type DockView = "tonight" | "watchlist" | "search";
 const dockViews: DockView[] = ["tonight", "watchlist", "search"];
-const dockViewFor = (view: View): DockView | null => (view === "history" ? "watchlist" : view === "profile" ? null : view);
+const dockViewFor = (view: View): DockView | null => (view === "profile" ? null : view);
 const viewLabels: Record<View, string> = {
   tonight: "Tonight",
   watchlist: "Watchlist",
-  history: "History",
   search: "Search",
   profile: "Profile",
 };
@@ -337,7 +328,8 @@ const dockIcons: Record<DockView, ReactNode> = {
 
 
 const viewFromHash = (): View => {
-  const hash = window.location.hash.replace("#", "");
+  // "#history" is an old address: History is now the Watched tab.
+  const hash = window.location.hash.replace("#", "").replace("history", "watchlist");
   return (views as string[]).includes(hash) ? (hash as View) : "tonight";
 };
 
@@ -384,7 +376,6 @@ function App() {
   useEffect(() => {
     if (signInProblem || passwordRecovery) setAccountOpen(true);
   }, [signInProblem, passwordRecovery]);
-  const [trailerMovie, setTrailerMovie] = useState<{ title: string; trailerUrl?: string } | null>(null);
   const [ratingMovie, setRatingMovie] = useState<Movie | null>(null);
   const [viewMovieId, setViewMovieId] = useState<string | null>(null);
   // A search result opened in a preview window.
@@ -392,10 +383,9 @@ function App() {
   const [filters, setFilters] = useState<RouletteFilters>(DEFAULT_ROULETTE_FILTERS);
   const [watchlistFilters, setWatchlistFilters] = useState<WatchlistFilters>(DEFAULT_WATCHLIST_FILTERS);
 
-  // Signed out, Watchlist and Profile open greyed-out previews; History is not
-  // reachable. Wait for the session check first so a signed-in person opening
-  // #history is not bounced to Tonight.
-  const activeView: View = user || authLoading || view !== "history" ? view : "tonight";
+  // Signed out, Watchlist and Profile open greyed-out previews.
+  const activeView = view;
+  const [watchTab, setWatchTab] = useState<WatchTab>(() => (window.location.hash === "#history" ? "watched" : "towatch"));
 
   // The section slides in from the side it is on (not for reduced motion, nor the first load).
   const mainRef = useRef<HTMLElement>(null);
@@ -507,42 +497,30 @@ function App() {
     watchlistFilters.language !== "any" ||
     watchlistFilters.yearFrom > FIRST_YEAR ||
     watchlistFilters.yearTo < CURRENT_YEAR ||
-    watchlistFilters.status !== "any" ||
+    (watchTab === "towatch" && watchlistFilters.status !== "any") ||
     watchlistFilters.maxRuntime !== DEFAULT_WATCHLIST_MAX_RUNTIME ||
     watchlistFilters.maxEpisode !== MAX_EPISODE_MINUTES;
   const filteredWatchlist = useMemo(() => {
     const f = watchlistFilters;
+    const watched = watchTab === "watched";
     const filtered = movies.filter((movie) => {
+      if ((movie.status === "watched") !== watched) return false;
       if (f.type !== "all" && movie.kind !== f.type) return false;
       if (f.genres.length && !movie.genres.some((genre) => f.genres.includes(genre))) return false;
       if (f.language !== "any" && movie.language !== f.language) return false;
       if (!inYearRange(movie.year, f.yearFrom, f.yearTo)) return false;
-      if (f.status === "unreleased") {
-        if (!release.isUnreleased(movie)) return false;
-      } else if (f.status !== "any" && movie.status !== f.status) return false;
+      if (!watched && f.status === "unreleased" && !release.isUnreleased(movie)) return false;
       // Films are held to the movie length, series to the episode length.
       if (movie.kind !== "series" && movie.runtime > f.maxRuntime) return false;
       if (!episodeFits(movie, f.maxEpisode)) return false;
       return true;
     });
+    if (watched && f.sort === DEFAULT_WATCHLIST_FILTERS.sort) {
+      const when = (movie: Movie) => new Date(movie.watchedAt ?? movie.addedAt).getTime();
+      return filtered.sort((a, b) => when(b) - when(a));
+    }
     return sortWatchlist(filtered, f.sort, profile);
-  }, [movies, watchlistFilters, profile, release]);
-  const watchlistSummary = [
-    watchlistFilters.type === "all" ? "Movies and series" : watchlistFilters.type === "movie" ? "Movies only" : "Series only",
-    watchlistFilters.language === "any" ? "Any language" : languageName(watchlistFilters.language),
-    yearSummary(watchlistFilters.yearFrom, watchlistFilters.yearTo, FIRST_YEAR, CURRENT_YEAR),
-    listSummary(watchlistFilters.genres, "Any genre"),
-    watchlistFilters.status === "any"
-      ? "Any status"
-      : watchlistFilters.status === "watched"
-        ? "Watched"
-        : watchlistFilters.status === "unreleased"
-          ? "Not out yet"
-          : "Unwatched",
-    watchlistFilters.maxRuntime >= DEFAULT_WATCHLIST_MAX_RUNTIME ? "Any length" : `Up to ${watchlistFilters.maxRuntime} min`,
-    ...(watchlistFilters.maxEpisode < MAX_EPISODE_MINUTES ? [`Episodes up to ${watchlistFilters.maxEpisode} min`] : []),
-    `Sort: ${sortLabels[watchlistFilters.sort]}`,
-  ].join(" · ");
+  }, [movies, watchlistFilters, watchTab, profile, release]);
   const moviesByMatch = useMemo(
     () =>
       movies
@@ -574,15 +552,6 @@ function App() {
     preloadImages([bestTonight?.posterUrl, ...postersInView(rouletteMovies)]).then(() => setPostersReady(true));
   }, [splashDone, cloud.room, cloudMovies.loaded, bestTonight, rouletteMovies]);
   const viewMovie = viewMovieId ? movies.find((movie) => movie.id === viewMovieId) : undefined;
-  const watchedMovies = useMemo(
-    () =>
-      movies
-        .filter((movie) => movie.status === "watched")
-        .sort((a, b) => new Date(b.watchedAt ?? b.addedAt).getTime() - new Date(a.watchedAt ?? a.addedAt).getTime()),
-    [movies],
-  );
-
-
   // ---------- Tonight: spinning in place ----------
   const { source, dealing, pick, deal, land, reset: resetDeal } = useDeal<Movie | DiscoverItem>();
   const [pickOpen, setPickOpen] = useState(false);
@@ -765,6 +734,129 @@ function App() {
     },
   ];
 
+  // The Watchlist's filters, in the same rows as Tonight's.
+  const changeWatchlist = (patch: Partial<WatchlistFilters>) => setWatchlistFilters((current) => ({ ...current, ...patch }));
+  const sortLabel = (option: WatchlistSort) =>
+    watchTab === "watched" && option === DEFAULT_WATCHLIST_FILTERS.sort ? "Date watched (newest)" : sortLabels[option];
+  const { type: watchType, maxRuntime: watchRuntime, maxEpisode: watchEpisode } = watchlistFilters;
+  const anyRuntime = watchRuntime >= DEFAULT_WATCHLIST_MAX_RUNTIME;
+  const watchlistRows: FilterRow[] = [
+    {
+      id: "sort",
+      label: "Sort by",
+      value: sortLabel(watchlistFilters.sort),
+      changed: watchlistFilters.sort !== DEFAULT_WATCHLIST_FILTERS.sort,
+      options: watchlistSortOptions.map((option) => ({ value: option, label: sortLabel(option) })),
+      selected: watchlistFilters.sort,
+      onPick: (sort) => changeWatchlist({ sort: sort as WatchlistSort }),
+    },
+    {
+      id: "type",
+      label: "Type",
+      value: watchType === "all" ? "Any" : watchType === "movie" ? "Movies" : "Series",
+      changed: watchType !== "all",
+      options: [
+        { value: "all", label: "Movies and series" },
+        { value: "movie", label: "Movies only" },
+        { value: "series", label: "Series only" },
+      ],
+      selected: watchType,
+      onPick: (type) => changeWatchlist({ type: type as WatchTypeFilter }),
+    },
+    {
+      id: "language",
+      label: "Language",
+      value: watchlistFilters.language === "any" ? "Any" : languageName(watchlistFilters.language),
+      changed: watchlistFilters.language !== "any",
+      options: [{ value: "any", label: "Any language" }, ...languages.map((code) => ({ value: code, label: languageName(code) }))],
+      selected: watchlistFilters.language,
+      onPick: (language) => changeWatchlist({ language }),
+    },
+    {
+      id: "years",
+      label: "Years",
+      value: yearSummary(watchlistFilters.yearFrom, watchlistFilters.yearTo, FIRST_YEAR, CURRENT_YEAR),
+      changed: watchlistFilters.yearFrom > FIRST_YEAR || watchlistFilters.yearTo < CURRENT_YEAR,
+      detail: (
+        <YearRange
+          from={watchlistFilters.yearFrom}
+          to={watchlistFilters.yearTo}
+          years={ALL_YEARS}
+          onChange={(yearFrom, yearTo) => changeWatchlist({ yearFrom, yearTo })}
+        />
+      ),
+    },
+    {
+      id: "length",
+      label: watchType === "series" ? "Episode length" : "Length",
+      value:
+        watchType === "series"
+          ? episodeText(watchEpisode)
+          : watchType === "movie" || watchEpisode >= MAX_EPISODE_MINUTES
+            ? anyRuntime
+              ? "Any"
+              : `Up to ${watchRuntime} min`
+            : `${anyRuntime ? "Any" : `${watchRuntime} min`} · ${watchEpisode}/ep`,
+      changed: (watchType !== "series" && !anyRuntime) || (watchType !== "movie" && watchEpisode < MAX_EPISODE_MINUTES),
+      detail: (
+        <LengthFilter
+          film={
+            watchType === "series"
+              ? undefined
+              : {
+                  value: watchRuntime,
+                  min: 10,
+                  max: DEFAULT_WATCHLIST_MAX_RUNTIME,
+                  anyAtMax: true,
+                  onChange: (maxRuntime) => changeWatchlist({ maxRuntime }),
+                }
+          }
+          episode={
+            watchType === "movie"
+              ? undefined
+              : {
+                  value: watchEpisode,
+                  min: MIN_EPISODE_MINUTES,
+                  max: MAX_EPISODE_MINUTES,
+                  onChange: (maxEpisode) => changeWatchlist({ maxEpisode }),
+                }
+          }
+        />
+      ),
+    },
+    {
+      id: "genre",
+      label: "Genre",
+      value: listSummary(watchlistFilters.genres, "Any"),
+      changed: watchlistFilters.genres.length > 0,
+      detail: (
+        <ChipSelect
+          label="Genre"
+          options={genres.map((genre) => ({ value: genre, label: genre }))}
+          selected={watchlistFilters.genres}
+          max={MAX_GENRES}
+          onChange={(selected) => changeWatchlist({ genres: selected })}
+        />
+      ),
+    },
+    ...(watchTab === "towatch"
+      ? [
+          {
+            id: "release",
+            label: "Release",
+            value: watchlistFilters.status === "any" ? "All titles" : "Not out yet",
+            changed: watchlistFilters.status !== "any",
+            options: [
+              { value: "any", label: "All titles" },
+              { value: "unreleased", label: "Not out yet" },
+            ],
+            selected: watchlistFilters.status,
+            onPick: (status: string) => changeWatchlist({ status: status as WatchStatusFilter }),
+          },
+        ]
+      : []),
+  ];
+
   // Each saved TVDB movie is checked once per device: the movie service fills in
   // a missing original language, corrects a wrong one, and supplies the English
   // title to show small under a foreign film's own title.
@@ -889,6 +981,13 @@ function App() {
     });
   };
 
+  const setWatched = (movieId: string, watched: boolean) =>
+    updateMovie(movieId, (current) => ({
+      ...current,
+      status: watched ? "watched" : "unwatched",
+      watchedAt: watched ? (current.watchedAt ?? todayIso()) : undefined,
+    }));
+
   const removeMovie = (movieId: string, onRemoved?: () => void) => {
     const movie = movies.find((item) => item.id === movieId);
     if (!movie) return;
@@ -920,17 +1019,6 @@ function App() {
           {hasSupabase && !user && activeView === "tonight" && (
             <button className="signin-button" onClick={() => setAccountOpen(true)}>
               Sign in
-            </button>
-          )}
-          {user && (activeView === "watchlist" || activeView === "history") && (
-            <button
-              type="button"
-              className={activeView === "history" ? "history-button active" : "history-button"}
-              aria-label={activeView === "history" ? "Back to the watchlist" : "History"}
-              aria-pressed={activeView === "history"}
-              onClick={() => setView(activeView === "history" ? "watchlist" : "history")}
-            >
-              <HistoryIcon />
             </button>
           )}
           {activeView !== "profile" && (
@@ -1010,28 +1098,33 @@ function App() {
             {pickOpen && listPick && (
               <PickWindow
                 flyFrom=".home-hero img"
+                eyebrow="Tonight's pick"
                 title={listPick.title}
                 altTitle={altTitle(listPick.title, listPick.englishTitle)}
                 posterUrl={listPick.posterUrl}
                 imdbId={listPick.imdbId}
-                meta={[titleMeta(listPick, " · "), listPick.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
+                meta={titleMeta(listPick, " · ")}
+                subline={sublineOf(listPick)}
+                match={matchScore(listPick, profile)}
+                trailerUrl={listPick.trailerUrl}
                 synopsis={listPick.synopsis}
                 onClose={() => setPickOpen(false)}
-              >
-                {listPick.trailerUrl && <TrailerButton onClick={() => setTrailerMovie(listPick)} />}
-                <button
-                  onClick={() => {
-                    setPickOpen(false);
-                    updateMovie(listPick.id, (movie) => ({
-                      ...movie,
-                      status: "watched",
-                      watchedAt: movie.watchedAt ?? todayIso(),
-                    }));
-                  }}
-                >
-                  {listPick.kind === "series" ? "Mark finished" : "Mark watched"}
-                </button>
-              </PickWindow>
+                primary={
+                  <button
+                    className="primary-button"
+                    onClick={() => {
+                      setPickOpen(false);
+                      updateMovie(listPick.id, (movie) => ({
+                        ...movie,
+                        status: "watched",
+                        watchedAt: movie.watchedAt ?? todayIso(),
+                      }));
+                    }}
+                  >
+                    {listPick.kind === "series" ? "Mark finished" : "Mark watched"}
+                  </button>
+                }
+              />
             )}
             {pickOpen && newPick && (
               <DiscoverPick
@@ -1041,7 +1134,6 @@ function App() {
                 onSave={(candidate) => cloudMovies.add(candidate, user?.id ?? "")}
                 onAdded={() => setAddedId(newPick.id)}
                 onSignIn={openSignIn}
-                onTrailer={setTrailerMovie}
                 onClose={() => setPickOpen(false)}
               />
             )}
@@ -1082,210 +1174,25 @@ function App() {
         )}
 
         {user && !showSetup && activeView === "watchlist" && (
-          <>
-            <section className="taste-strip">
-              {profile.watchedCount ? (
-                <>
-                  <span>
-                    <strong>Favorite genres</strong> {profile.favoriteGenres.join(", ")}
-                  </span>
-                  <span>
-                    <strong>Preferred runtime</strong> {profile.preferredRuntime} min
-                  </span>
-                  {profile.preferredEpisodeRuntime && (
-                    <span>
-                      <strong>Preferred episode length</strong> {profile.preferredEpisodeRuntime} min
-                    </span>
-                  )}
-                  <span>
-                    <strong>Top moods</strong> {profile.topMoods.map((mood) => moodLabels[mood]).join(", ")}
-                  </span>
-                </>
-              ) : (
-                <span>Rate something you've watched together and this will start learning your taste.</span>
-              )}
-            </section>
-
-            <FiltersSheet
-              applied={watchlistFilters}
-              defaults={DEFAULT_WATCHLIST_FILTERS}
-              resetTo={(draft) => ({ ...DEFAULT_WATCHLIST_FILTERS, sort: draft.sort })}
-              onApply={setWatchlistFilters}
-              summary={watchlistSummary}
-            >
-              {(draft, change) => (
-                <div className="filters">
-                  <label>
-                    Sort by
-                    <select value={draft.sort} onChange={(event) => change({ sort: event.target.value as WatchlistSort })}>
-                      {watchlistSortOptions.map((option) => (
-                        <option key={option} value={option}>
-                          {sortLabels[option]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Type
-                    <select value={draft.type} onChange={(event) => change({ type: event.target.value as WatchTypeFilter })}>
-                      <option value="all">Movies and series</option>
-                      <option value="movie">Movies only</option>
-                      <option value="series">Series only</option>
-                    </select>
-                  </label>
-                  <label>
-                    Language
-                    <select value={draft.language} onChange={(event) => change({ language: event.target.value })}>
-                      <option value="any">Any language</option>
-                      {languages.map((code) => (
-                        <option key={code} value={code}>
-                          {languageName(code)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Status
-                    <select
-                      value={draft.status}
-                      onChange={(event) => change({ status: event.target.value as WatchStatusFilter })}
-                    >
-                      <option value="any">Any status</option>
-                      <option value="unwatched">Unwatched</option>
-                      <option value="watched">Watched</option>
-                      <option value="unreleased">Not out yet</option>
-                    </select>
-                  </label>
-                  <YearRange
-                    from={draft.yearFrom}
-                    to={draft.yearTo}
-                    years={ALL_YEARS}
-                    onChange={(yearFrom, yearTo) => change({ yearFrom, yearTo })}
-                  />
-                  {/* The slider for the kind that is filtered out is left off. */}
-                  <LengthFilter
-                    film={
-                      draft.type === "series"
-                        ? undefined
-                        : {
-                            value: draft.maxRuntime,
-                            min: 10,
-                            max: DEFAULT_WATCHLIST_MAX_RUNTIME,
-                            anyAtMax: true,
-                            onChange: (maxRuntime) => change({ maxRuntime }),
-                          }
-                    }
-                    episode={
-                      draft.type === "movie"
-                        ? undefined
-                        : {
-                            value: draft.maxEpisode,
-                            min: MIN_EPISODE_MINUTES,
-                            max: MAX_EPISODE_MINUTES,
-                            onChange: (maxEpisode) => change({ maxEpisode }),
-                          }
-                    }
-                  />
-                  <ChipSelect
-                    label="Genre"
-                    options={genres.map((genre) => ({ value: genre, label: genre }))}
-                    selected={draft.genres}
-                    max={MAX_GENRES}
-                    onChange={(selectedGenres) => change({ genres: selectedGenres })}
-                  />
-                </div>
-              )}
-            </FiltersSheet>
-
-            <section className="watchlist">
-              <div className="section-heading">
-                <h2>Watchlist</h2>
-                <span>
-                  {watchlistFiltersActive
-                    ? `${filteredWatchlist.length} of ${movies.length} titles`
-                    : `${movies.length} ${movies.length === 1 ? "title" : "titles"}`}
-                </span>
-              </div>
-              {movies.length ? (
-                filteredWatchlist.length ? (
-                  <div className="movie-grid">
-                    {filteredWatchlist.map((movie) => (
-                      <MovieCard
-                        key={movie.id}
-                        releaseText={release.releaseText(movie)}
-                        movie={movie}
-                        score={matchScore(movie, profile)}
-                        members={members}
-                        onView={() => setViewMovieId(movie.id)}
-                        onToggleWatched={() =>
-                          updateMovie(movie.id, (current) => ({
-                            ...current,
-                            status: current.status === "watched" ? "unwatched" : "watched",
-                            watchedAt: current.status === "watched" ? undefined : todayIso(),
-                          }))
-                        }
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <EmptyState title="No matches" body="Try loosening a filter to see more of your watchlist." />
-                )
-              ) : (
-                <EmptyState
-                  title={cloudActive ? "Your watchlist is empty" : "No maybes yet"}
-                  body={
-                    cloudActive
-                      ? "Use Search to add your first movie or series. Your partner will see it too."
-                      : "Start with one comfort pick and one wild card. That is usually enough to get moving."
-                  }
-                />
-              )}
-            </section>
-          </>
-        )}
-
-        {user && !showSetup && activeView === "history" && (
-          <section className="panel history-panel">
-            <div className="section-heading">
-              <h2>History</h2>
-              <span>
-                {watchedMovies.length} {watchedMovies.length === 1 ? "title" : "titles"}
-              </span>
-            </div>
-            {watchedMovies.length ? (
-              <div className="history-list">
-                {watchedMovies.map((movie) => (
-                  <article key={movie.id}>
-                    <img src={movie.posterUrl} alt="" />
-                    <div>
-                      <h3>{movie.title}</h3>
-                      {altTitle(movie.title, movie.englishTitle) && (
-                        <small className="alt-title">({altTitle(movie.title, movie.englishTitle)})</small>
-                      )}
-                      <p>
-                        <span className={movie.kind === "series" ? "kind-pill" : "kind-pill movie"}>
-                          {movie.kind === "series" ? "Series" : "Movie"}
-                        </span>
-                        {movie.kind === "series" ? "Finished " : ""}
-                        {formatDate(movie.watchedAt)} • Added by {memberNameOf(members, movie.addedBy)}
-                      </p>
-                      {movie.kind === "series" && <small>{titleMeta(movie)}</small>}
-                      <small>{ratingLine(movie, members)}</small>
-                      {members
-                        .filter((member) => movie.ratings[member.id]?.note)
-                        .map((member) => (
-                          <small key={member.id} className="history-note">
-                            {member.displayName}: “{movie.ratings[member.id]?.note}”
-                          </small>
-                        ))}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <EmptyState title="No history yet" body="Once a pick survives the couch vote, it will live here." />
-            )}
-          </section>
+          <WatchlistView
+            tab={watchTab}
+            onTab={setWatchTab}
+            counts={{
+              towatch: movies.filter((movie) => movie.status !== "watched").length,
+              watched: movies.filter((movie) => movie.status === "watched").length,
+            }}
+            movies={filteredWatchlist}
+            filtered={watchlistFiltersActive}
+            members={members}
+            myId={user.id}
+            matchOf={(movie) => matchScore(movie, profile)}
+            releaseText={release.releaseText}
+            onView={(movie) => setViewMovieId(movie.id)}
+            onSetWatched={(movie, watched) => setWatched(movie.id, watched)}
+            filterRows={watchlistRows}
+            canReset={watchlistFiltersActive}
+            onReset={() => setWatchlistFilters({ ...DEFAULT_WATCHLIST_FILTERS, sort: watchlistFilters.sort })}
+          />
         )}
 
         {!user && !authLoading && activeView === "watchlist" && (
@@ -1295,6 +1202,16 @@ function App() {
         {activeView === "profile" && !authLoading && (
           <ProfilePage
             name={user ? myName : undefined}
+            taste={
+              profile.watchedCount
+                ? [
+                    ["Favorite genres", profile.favoriteGenres.join(", ")],
+                    ["Preferred runtime", `${profile.preferredRuntime} min`],
+                    ...(profile.preferredEpisodeRuntime ? [["Preferred episode length", `${profile.preferredEpisodeRuntime} min`]] : []),
+                    ["Top moods", profile.topMoods.map((mood) => moodLabels[mood]).join(", ")],
+                  ]
+                : []
+            }
             email={user?.email ?? ""}
             roomName={cloud.room?.name}
             onRoomSettings={() => setRoomOpen(true)}
@@ -1346,7 +1263,6 @@ function App() {
           candidate={previewCandidate}
           added={movies.some((movie) => isSameItem(movie, previewCandidate))}
           onAdd={addMovie}
-          onTrailer={setTrailerMovie}
           onClose={() => setPreviewCandidate(null)}
           flyFrom={`.candidate[data-key="${CSS.escape(candidateKey(previewCandidate))}"] img`}
         />
@@ -1358,7 +1274,11 @@ function App() {
           altTitle={altTitle(viewMovie.title, viewMovie.englishTitle)}
           posterUrl={viewMovie.posterUrl}
           imdbId={viewMovie.imdbId}
+          trailerUrl={viewMovie.trailerUrl}
           meta={titleMeta(viewMovie, " · ")}
+          subline={sublineOf(viewMovie)}
+          match={viewMovie.status === "watched" ? undefined : matchScore(viewMovie, profile)}
+          synopsis={viewMovie.synopsis}
           details={
             <div className="view-details">
               {release.releaseText(viewMovie) && (
@@ -1366,34 +1286,49 @@ function App() {
                   Not out yet ({release.releaseText(viewMovie)}). It stays off the roulette and recommendations until it is released.
                 </p>
               )}
-              {viewMovie.genres.length > 0 && <p className="chip-row">{viewMovie.genres.join(" · ")}</p>}
               <RatingSummary movie={viewMovie} members={members} />
+              {members
+                .filter((member) => viewMovie.ratings[member.id]?.note)
+                .map((member) => (
+                  <p key={member.id}>
+                    {member.displayName}: “{viewMovie.ratings[member.id]?.note}”
+                  </p>
+                ))}
               <p className="meta-row">
                 <span>Added by {memberNameOf(members, viewMovie.addedBy)}</span>
-                {viewMovie.language && <span>{languageName(viewMovie.language)}</span>}
+                {viewMovie.status === "watched" && <span>Watched {formatDate(viewMovie.watchedAt)}</span>}
                 {viewMovie.moods.length > 0 && <span>{viewMovie.moods.map((mood) => moodLabels[mood]).join(", ")}</span>}
               </p>
             </div>
           }
-          synopsis={viewMovie.synopsis}
+          primary={
+            viewMovie.status === "watched" ? (
+              <button className="primary-button" onClick={() => setRatingMovie(viewMovie)}>
+                Rate
+              </button>
+            ) : (
+              <button className="primary-button" onClick={() => setWatched(viewMovie.id, true)}>
+                {viewMovie.kind === "series" ? "Mark finished" : "Mark watched"}
+              </button>
+            )
+          }
+          tools={[
+            viewMovie.status === "watched"
+              ? {
+                  label: viewMovie.kind === "series" ? "Unfinished" : "Unwatched",
+                  icon: "undo",
+                  onClick: () => setWatched(viewMovie.id, false),
+                }
+              : { label: "Rate", icon: "star", onClick: () => setRatingMovie(viewMovie) },
+            {
+              label: "Remove",
+              icon: "trash",
+              onClick: () => removeMovie(viewMovie.id, () => setViewMovieId(null)),
+            },
+          ]}
           onClose={() => setViewMovieId(null)}
-        >
-          <button className="primary-button" onClick={() => setRatingMovie(viewMovie)}>
-            Rate
-          </button>
-          {normalizeTrailerUrl(viewMovie.trailerUrl) && <TrailerButton onClick={() => setTrailerMovie(viewMovie)} />}
-          <button
-            className="remove-button"
-            onClick={() => {
-              const id = viewMovie.id;
-              removeMovie(id, () => setViewMovieId(null));
-            }}
-          >
-            Remove
-          </button>
-        </PickWindow>
+        />
       )}
-      {trailerMovie && <TrailerModal movie={trailerMovie} onClose={() => setTrailerMovie(null)} />}
       {ratingMovie && (
         <RatingModal
           members={members}
@@ -1605,6 +1540,10 @@ function AddMovieBar({
 }
 
 // Who rated what, the average, and a note while someone's rating is still missing.
+// Genres and language, the second line under a title in its details.
+const sublineOf = (movie: { genres: string[]; language?: string }) =>
+  [movie.genres.slice(0, 2).join(", "), movie.language ? languageName(movie.language) : ""].filter(Boolean).join(" · ");
+
 function RatingSummary({ movie, members }: { movie: Movie; members: Member[] }) {
   if (movie.status !== "watched") return null;
   const avg = averageRating(movie);
@@ -1625,64 +1564,6 @@ function RatingSummary({ movie, members }: { movie: Movie; members: Member[] }) 
       </div>
       {pending && <small className="rating-pending">* Waiting for {progress.waitingFor.join(" and ")} to rate</small>}
     </>
-  );
-}
-
-type MovieCardProps = {
-  movie: Movie;
-  score: number;
-  members: Member[];
-  // "Nov 2027" while the film is not out yet.
-  releaseText?: string;
-  onView: () => void;
-  onToggleWatched: () => void;
-};
-
-// Every part of the card sits in its own row so that, across a row of cards, the
-// titles, years, ratings and buttons line up exactly (see .movie-card in the styles).
-function MovieCard({ movie, score, members, releaseText, onView, onToggleWatched }: MovieCardProps) {
-  const isSeries = movie.kind === "series";
-  const airing = isSeries && movie.seriesStatus === "Continuing";
-  // Ratings show on the card only once everyone has rated; until then the
-  // View window has them, with who is still to rate.
-  const fullyRated = movie.status === "watched" && ratingProgress(movie, members).complete;
-  const alt = altTitle(movie.title, movie.englishTitle);
-  return (
-    // Tapping anywhere on the card opens the same window as View, except on the buttons.
-    // (Keyboard users have the View button.)
-    <article
-      className="movie-card"
-      onClick={(event) => {
-        if (!(event.target as HTMLElement).closest("button, a")) onView();
-      }}
-    >
-      <div className="poster-wrap">
-        <img src={movie.posterUrl} alt="" loading="lazy" />
-        {releaseText ? (
-          <em className="upcoming-badge">Not out yet</em>
-        ) : (
-          airing && <em className="airing-badge">Airing</em>
-        )}
-        <em className={isSeries ? "kind-badge" : "kind-badge movie"}>{isSeries ? "Series" : "Movie"}</em>
-        <span>{score}%</span>
-      </div>
-      <h3 className="card-title">{movie.title}</h3>
-      {alt && <p className="alt-title card-alt">({alt})</p>}
-      <p className="card-meta">{cardMeta(movie)}</p>
-      {fullyRated && (
-        <div className="card-rating">
-          <RatingSummary movie={movie} members={members} />
-        </div>
-      )}
-      <div className="card-actions">
-        <div className="card-buttons">
-          <button onClick={onView}>View</button>
-          <button className={movie.status === "watched" ? "status watched" : "status"} onClick={onToggleWatched}>
-            {movie.status === "watched" ? (isSeries ? "Finished" : "Watched") : isSeries ? "Mark finished" : "Mark watched"}
-          </button>
-        </div>
-      </div>
-    </article>
   );
 }
 
@@ -1897,26 +1778,6 @@ function RatingModal({
           </button>
         </div>
       </div>
-    </Modal>
-  );
-}
-
-function TrailerModal({ movie, onClose }: { movie: { title: string; trailerUrl?: string }; onClose: () => void }) {
-  const src = normalizeTrailerUrl(movie.trailerUrl);
-  return (
-    <Modal title={`${movie.title} trailer`} onClose={onClose} wide centered>
-      {src ? (
-        <div className="trailer-frame">
-          <iframe
-            src={src}
-            title={`${movie.title} trailer`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          />
-        </div>
-      ) : (
-        <EmptyState title="No trailer yet" body="This pick is still perfectly allowed on the couch." />
-      )}
     </Modal>
   );
 }

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { loadMovieDetails } from "./discover";
+import { languageName, loadMovieDetails } from "./discover";
 import { LockedFeature } from "./LockedFeature";
 import { PickWindow } from "./PickWindow";
-import { TrailerButton } from "./TrailerButton";
 import { altTitle, titleMeta } from "./titles";
 import type { ActionResult } from "./cloudData";
 import type { MovieCandidate } from "./types";
@@ -16,7 +15,6 @@ export function DiscoverPick({
   onSave,
   onAdded,
   onSignIn,
-  onTrailer,
   onClose,
 }: {
   movie: DiscoverItem;
@@ -25,7 +23,6 @@ export function DiscoverPick({
   onSave: (movie: MovieCandidate) => Promise<ActionResult>;
   onAdded: () => void;
   onSignIn?: () => void;
-  onTrailer: (movie: { title: string; trailerUrl?: string }) => void;
   onClose: () => void;
 }) {
   const [details, setDetails] = useState<MovieCandidate>(movie);
@@ -54,57 +51,62 @@ export function DiscoverPick({
       altTitle={altTitle(details.title, details.englishTitle)}
       posterUrl={details.posterUrl}
       imdbId={details.imdbId}
-      meta={[titleMeta(details, " · "), details.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
+      eyebrow="Tonight's pick"
+      meta={titleMeta(details, " · ")}
+      subline={[details.genres.slice(0, 2).join(", "), details.language ? languageName(details.language) : ""]
+        .filter(Boolean)
+        .join(" · ")}
+      trailerUrl={details.trailerUrl}
       synopsis={details.synopsis}
       loadingSynopsis={detailsLoading}
       onClose={onClose}
-    >
-      {details.trailerUrl && (
-        <TrailerButton onClick={() => onTrailer({ title: details.title, trailerUrl: details.trailerUrl })} />
-      )}
-      {added ? (
-        <button disabled>On our list</button>
-      ) : signedIn ? (
-        <button
-          className="primary-button"
-          disabled={saving}
-          onClick={async () => {
-            if (!onSave) return;
-            setSaving(true);
-            setSaveError("");
-            const result = await onSave(details);
-            setSaving(false);
-            if (result.ok) {
-              onAdded();
-              onClose();
-            } else {
-              setSaveError(result.message);
-            }
-          }}
-        >
-          {saving ? "Adding..." : "Add to watchlist"}
-        </button>
-      ) : (
-        <LockedFeature
-          title="Sign in to save movies"
-          body="Add this to your shared watchlist, rate it together and keep a history."
-          onSignIn={
-            onSignIn
-              ? () => {
+      primary={
+        <>
+          {added ? (
+            <button className="primary-button" disabled>On our list</button>
+          ) : signedIn ? (
+            <button
+              className="primary-button"
+              disabled={saving}
+              onClick={async () => {
+                if (!onSave) return;
+                setSaving(true);
+                setSaveError("");
+                const result = await onSave(details);
+                setSaving(false);
+                if (result.ok) {
+                  onAdded();
                   onClose();
-                  onSignIn();
+                } else {
+                  setSaveError(result.message);
                 }
-              : undefined
-          }
-        >
-          Save to watchlist
-        </LockedFeature>
-      )}
-      {saveError && (
-        <p className="auth-message error" role="alert">
-          {saveError}
-        </p>
-      )}
-    </PickWindow>
+              }}
+            >
+              {saving ? "Adding..." : "Add to watchlist"}
+            </button>
+          ) : (
+            <LockedFeature
+              title="Sign in to save movies"
+              body="Add this to your shared watchlist, rate it together and keep a history."
+              onSignIn={
+                onSignIn
+                  ? () => {
+                      onClose();
+                      onSignIn();
+                    }
+                  : undefined
+              }
+            >
+              Save to watchlist
+            </LockedFeature>
+          )}
+          {saveError && (
+            <p className="auth-message error" role="alert">
+              {saveError}
+            </p>
+          )}
+        </>
+      }
+    />
   );
 }

@@ -11,7 +11,7 @@ export function GuestWatchlist({ onSignIn }: { onSignIn?: () => void }) {
           <span>Shared with your partner</span>
         </div>
         <div className="guest-grid">
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: 9 }, (_, index) => (
             <div key={index} className="guest-card">
               <div className="guest-poster" />
               <div className="guest-line" />

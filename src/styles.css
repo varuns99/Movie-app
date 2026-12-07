@@ -253,8 +253,7 @@ h3 {
 
 /* ---------- Surfaces ---------- */
 
-.panel,
-.watchlist {
+.panel {
   padding: 0;
 }
 
@@ -342,14 +341,12 @@ input[type="range"] {
 
 /* ---------- Roulette ---------- */
 
-.card-actions,
 .modal-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
 }
 
-.card-actions button,
 .modal-actions button,
 .candidate button {
   padding: 0 1rem;
@@ -632,76 +629,16 @@ input[type="range"] {
 
 /* ---------- Watchlist ---------- */
 
-.taste-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.taste-strip strong {
-  margin-right: 0.35rem;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.movie-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 1rem;
-  row-gap: 0;
-}
-
 /*
   Poster-led card. Each part of a card sits in its own row, and where the browser
   supports subgrid the six rows are shared by every card in a grid row, so
   titles, years, ratings and buttons line up exactly across the cards.
   Without subgrid the cards simply stretch and keep their buttons at the bottom.
 */
-.movie-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding-bottom: 1.75rem;
-}
-
-.movie-card {
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 140ms ease;
-}
-
-.movie-card .poster-wrap img {
-  transition: filter 140ms ease;
-}
-
-.movie-card:hover .poster-wrap img {
-  filter: brightness(1.1);
-}
 
 /* The press: the card sinks a little and its poster dims, on touch and with a mouse. */
-.movie-card:active {
-  transform: scale(0.985);
-}
-
-.movie-card:active .poster-wrap img {
-  filter: brightness(0.82);
-}
 
 /* Pressing one of the card's own buttons should not also sink the whole card. */
-.movie-card:has(button:active) {
-  transform: none;
-}
-
-.movie-card:has(button:active) .poster-wrap img {
-  filter: none;
-}
-
-.movie-card .card-actions {
-  margin-top: auto;
-  padding-top: 0.75rem;
-}
 
 @supports (grid-template-rows: subgrid) {
   .movie-card {
@@ -738,66 +675,6 @@ input[type="range"] {
   .movie-card > .card-actions {
     grid-row: 6;
   }
-}
-
-.card-title {
-  margin-top: 0.7rem;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.movie-card .card-alt {
-  margin: 0.15rem 0 0;
-  font-size: 0.85rem;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-}
-
-.card-meta {
-  margin: 0.2rem 0 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.card-rating {
-  display: grid;
-  gap: 0.2rem;
-  margin-top: 0.45rem;
-}
-
-.poster-wrap {
-  position: relative;
-}
-
-.poster-wrap img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border-radius: var(--radius-surface);
-  object-fit: cover;
-  background: var(--surface-2);
-}
-
-.poster-wrap span {
-  position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  color: #fff;
-  background: var(--scrim);
-  font-size: 0.8rem;
-  font-weight: 600;
 }
 
 .status {
@@ -848,57 +725,6 @@ input[type="range"] {
   color: var(--danger);
   font-size: 0.8rem;
   line-height: 1.35;
-}
-
-.history-list {
-  display: grid;
-  gap: 1rem;
-}
-
-.history-list article {
-  display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 1rem;
-  align-items: center;
-  min-width: 0;
-}
-
-.history-list img {
-  width: 72px;
-  aspect-ratio: 2 / 3;
-  border-radius: var(--radius-control);
-  object-fit: cover;
-  background: var(--surface-2);
-}
-
-.history-list div {
-  min-width: 0;
-}
-
-.history-list h3,
-.history-list p,
-.history-list small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.history-list h3 {
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.history-list p,
-.history-list small {
-  display: block;
-  margin: 0.2rem 0 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.history-list small.history-note {
-  white-space: normal;
-  font-style: italic;
 }
 
 .empty-state {
@@ -1221,18 +1047,8 @@ input[type="range"] {
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   }
 
-  .movie-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .modal-backdrop {
     place-items: center;
-  }
-}
-
-@media (min-width: 1000px) {
-  .movie-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -1480,63 +1296,9 @@ input[type="range"] {
 
 /* ---------- Filters button, summary and window ---------- */
 
-.filters-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-}
 
-.filters-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 1.1rem;
-}
 
-.filters-button svg {
-  width: 16px;
-  height: 16px;
-}
 
-.filter-summary {
-  /* Beside the button when there is room, underneath otherwise; at most two lines. */
-  display: -webkit-box;
-  flex: 1 1 10rem;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-.sheet-body {
-  padding: 1rem;
-}
-
-.sheet-body .filters {
-  gap: 1.1rem 0.9rem;
-}
-
-.sheet-footer {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  padding: 0.9rem 1rem;
-  padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.sheet-footer button {
-  padding: 0 1.4rem;
-}
 
 .modal-heading .link-button {
   min-height: 44px;
@@ -1551,115 +1313,232 @@ input[type="range"] {
   line-height: 1.3;
 }
 
-.history-list small.alt-title {
-  color: var(--faint);
-  margin-top: 0;
+/* ---------- A title's details: a sheet from the bottom ---------- */
+
+.modal-backdrop.sheet {
+  padding: 0;
 }
 
-/* ---------- The pick window ---------- */
+.modal.sheet {
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  border-width: 1px 1px 0;
+  border-radius: 24px 24px 0 0;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  animation: sheet-in 340ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
 
-.pick-window {
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.modal.sheet [data-drag] {
+  touch-action: none;
+  user-select: none;
+}
+
+.sheet-grip {
+  position: relative;
+  height: 44px;
+}
+
+.sheet-grip::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transform: translateX(-50%);
+}
+
+.sheet-grip .modal-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
   display: grid;
-  gap: 1rem;
-  padding: 1rem;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
 }
 
-.pick-poster {
-  justify-self: center;
-  width: min(55%, 190px);
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0 1rem;
+}
+
+.sheet-poster {
+  flex: none;
+  width: 96px;
   aspect-ratio: 2 / 3;
-  border-radius: var(--radius-surface);
+  border-radius: 10px;
   object-fit: cover;
   background: var(--surface-2);
 }
 
-.pick-body {
+.sheet-facts {
   display: grid;
-  gap: 0.35rem;
-  align-content: start;
+  gap: 0.25rem;
+  flex: 1;
   min-width: 0;
 }
 
-.pick-body h3 {
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-}
-
-.pick-body p {
+.sheet-facts p {
   margin: 0;
 }
 
-.pick-body p.alt-title {
+.sheet-facts h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.sheet-eyebrow {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sheet-meta {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.sheet-match {
+  justify-self: start;
+  margin-top: 0.2rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sheet-stop {
+  flex: none;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.modal.sheet .trailer-frame {
+  margin-bottom: 0.8rem;
+}
+
+.sheet-content {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem 0;
+}
+
+.sheet-synopsis {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.sheet-synopsis.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.sheet-loading {
   color: var(--faint);
 }
 
-.pick-meta {
+.sheet-more {
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: none;
+  font-weight: 600;
+}
+
+.sheet-content .view-details {
+  margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.pick-synopsis {
-  margin-top: 0.4rem;
-  color: var(--ink);
-  line-height: 1.6;
-  white-space: pre-line;
+.sheet-primary {
+  display: grid;
+  gap: 0.5rem;
 }
 
-.pick-body .pick-loading {
-  color: var(--faint);
+.sheet-primary > button,
+.sheet-primary .locked-control {
+  width: 100%;
+  min-height: 48px;
 }
 
-.pick-actions {
+.sheet-primary .locked-wrap {
+  display: block;
+}
+
+.sheet-primary .locked-control {
+  justify-content: center;
+}
+
+/* The sheet is at the foot of the screen, so the sign-in card opens upwards. */
+.sheet-primary .signin-popover {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.sheet-tools {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.sheet-tools button,
+.sheet-tools a {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.8rem;
-}
-
-.pick-actions button {
-  padding: 0 1.1rem;
-  white-space: nowrap;
-}
-
-@media (min-width: 560px) {
-  .pick-window {
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: 1.4rem;
-    align-items: start;
-  }
-
-  .pick-poster {
-    width: 100%;
-  }
-}
-
-/* ---------- View on IMDb link ---------- */
-
-.imdb-link {
-  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  width: fit-content;
-  min-height: 30px;
-  margin-top: 0.35rem;
-  padding: 0 0.7rem;
-  border-radius: 8px;
-  color: var(--on-yellow);
-  background: var(--yellow);
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 60px;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  font-weight: 500;
   text-decoration: none;
 }
 
-.imdb-link:hover {
-  filter: brightness(0.94);
+.sheet-tools button:active,
+.sheet-tools a:active {
+  transform: scale(0.97);
 }
 
-.imdb-link:active {
-  transform: scale(0.98);
+@media (prefers-reduced-motion: reduce) {
+  .modal.sheet {
+    animation: none;
+  }
 }
 
 /* ---------- Installed app ---------- */
@@ -1673,18 +1552,6 @@ body {
 /* Two equal buttons side by side on every screen. minmax(0, 1fr) keeps the
    columns the same width whatever the text ("Mark watched" wraps onto two lines
    on narrow cards, so the buttons stay equal and the same height). */
-.card-buttons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  width: 100%;
-}
-
-.card-buttons button {
-  padding: 0 0.35rem;
-  font-size: 0.85rem;
-  line-height: 1.1;
-}
 
 .view-details {
   display: grid;
@@ -1717,19 +1584,6 @@ body {
 }
 
 /* ---------- Films that are not out yet ---------- */
-
-.upcoming-badge {
-  position: absolute;
-  left: 0.5rem;
-  bottom: 0.5rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  color: var(--on-accent);
-  background: var(--accent);
-  font-size: 0.7rem;
-  font-style: normal;
-  font-weight: 700;
-}
 
 .candidate small.upcoming-tag {
   color: var(--accent);
@@ -1768,19 +1622,6 @@ body {
   }
 }
 
-/* ---------- Trailer button: a small play triangle before the word ---------- */
-
-.trailer-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.trailer-button svg {
-  flex: none;
-}
-
 /* ---------- Top right: profile avatar or History button ---------- */
 
 .profile-button {
@@ -1805,34 +1646,7 @@ body {
   display: block;
 }
 
-.history-button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-color: var(--line);
-  border-radius: 50%;
-  color: var(--muted);
-}
-
-.history-button:hover:not(:disabled) {
-  color: var(--ink);
-  background: var(--surface);
-}
-
-.history-button svg {
-  width: 22px;
-  height: 22px;
-}
-
 /* On the History page the button is lit; pressing it goes back to the watchlist. */
-.history-button.active,
-.history-button.active:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
 
 /* ---------- Profile page ---------- */
 
@@ -2045,37 +1859,9 @@ body {
 
 /* ---------- Series on the Watchlist ---------- */
 
-.poster-wrap .kind-badge,
-.poster-wrap .airing-badge {
-  position: absolute;
-  bottom: 0.5rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-style: normal;
-  font-weight: 700;
-}
-
-.poster-wrap .kind-badge {
-  right: 0.5rem;
-  color: #fff;
-  background: var(--scrim);
-  border: 1px solid var(--accent);
-}
-
-.poster-wrap .airing-badge {
-  left: 0.5rem;
-  color: #fff;
-  background: var(--scrim);
-}
-
 /* ---------- The "Movie" tag: neon purple, like the green "Series" tag ---------- */
 
 /* On a poster the tag always sits on a dark backing, so the bright purple is used in both themes. */
-.poster-wrap .kind-badge.movie {
-  border-color: #b66bff;
-  box-shadow: 0 0 10px rgba(182, 107, 255, 0.55);
-}
 
 .kind-pill.movie {
   border-color: var(--movie);
@@ -2090,11 +1876,6 @@ body {
 }
 
 /* History: the first line (tag, date, who added it) wraps instead of being cut off. */
-.history-list p {
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-}
 
 /* ---------- Tab bar: the sections, pinned to the bottom of the screen ---------- */
 
@@ -3175,4 +2956,281 @@ button.onboard-link {
 .welcome-age.missing,
 .age-check.missing {
   color: #ff5c6c;
+}
+
+/* Watchlist: a wall of posters or compact rows. */
+.watch {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+}
+
+.watch-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.watch-head h2 {
+  margin: 0 auto 0 0;
+}
+
+button.icon-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--accent);
+}
+
+.icon-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-button.active::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.watch-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.watch-tabs button {
+  min-height: 38px;
+  border-color: transparent;
+  background: none;
+}
+
+.watch-tabs button.on {
+  background: var(--accent);
+  color: #26152f;
+}
+
+.watch-tabs span {
+  opacity: 0.7;
+}
+
+.watch-filtered {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.watch-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 640px) {
+  .watch-wall {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}
+
+button.watch-poster {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.watch-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.watch-poster strong {
+  position: absolute;
+  inset: 6px 6px auto;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  font-size: 0.8rem;
+  text-shadow: 0 1px 4px #000;
+}
+
+.watch-poster span,
+.watch-poster em {
+  position: absolute;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  font-size: 0.72rem;
+  font-style: normal;
+}
+
+.watch-poster span {
+  bottom: 5px;
+  left: 5px;
+  color: #bce2d1;
+}
+
+.watch-poster em {
+  top: 5px;
+  right: 5px;
+  color: var(--accent);
+}
+
+.watch-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watch-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+button.watch-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 4px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+}
+
+.watch-row img {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.watch-row > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.watch-row small {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.watch-row .watch-note {
+  font-style: italic;
+}
+
+/* Just above the bottom bar, wherever the list is scrolled to. */
+.watch-undo {
+  position: fixed;
+  bottom: calc(76px + 0.5rem + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 6;
+  width: min(calc(100% - 2rem), 420px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+
+.watch-undo span {
+  flex: 1;
+}
+
+.profile-taste {
+  width: min(100%, 360px);
+  margin: 0.75rem auto;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.profile-taste h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.profile-taste p {
+  margin: 0.2rem 0 0;
+}
+
+.profile-taste span {
+  opacity: 0.65;
+}
+
+.guest-watchlist .guest-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* The Watchlist's filters, on the back of the list. */
+.watch-back {
+  position: relative;
+  overflow: hidden;
+  height: clamp(280px, calc(100dvh - 330px), 480px);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--surface);
+  animation: watch-turn-back 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.watch-front.turned {
+  animation: watch-turn-front 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes watch-turn-back {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-90deg);
+  }
+}
+
+@keyframes watch-turn-front {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watch-back,
+  .watch-front.turned {
+    animation: none;
+  }
 }

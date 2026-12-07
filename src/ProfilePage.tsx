@@ -9,6 +9,7 @@ export function ProfilePage({
   name,
   email,
   roomName,
+  taste,
   onRoomSettings,
   onSignOut,
   onDeleteAccount,
@@ -19,6 +20,8 @@ export function ProfilePage({
   name?: string;
   email?: string;
   roomName?: string;
+  // What the app has learned from ratings, as label and value pairs.
+  taste: string[][];
   onRoomSettings: () => void;
   onSignOut: () => void;
   onDeleteAccount: () => void;
@@ -36,6 +39,20 @@ export function ProfilePage({
           <h2 className="profile-page-name">{signedIn ? name : "Guest"}</h2>
           <p className="profile-page-email">{signedIn ? email : "Not signed in"}</p>
           {signedIn && <p className="profile-page-room">{roomName ? `Room: ${roomName}` : "No room yet"}</p>}
+          {signedIn && (
+            <div className="profile-taste">
+              <h3>Your taste</h3>
+              {taste.length ? (
+                taste.map(([label, value]) => (
+                  <p key={label}>
+                    <span>{label}</span> {value}
+                  </p>
+                ))
+              ) : (
+                <p>Rate something you've watched together and this will start learning your taste.</p>
+              )}
+            </div>
+          )}
           <div className="profile-actions">
             <button type="button" onClick={onRoomSettings}>
               Room settings
