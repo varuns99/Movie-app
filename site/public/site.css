@@ -228,3 +228,79 @@ button {
     animation: none;
   }
 }
+
+/* Privacy policy and other reading pages */
+.policy {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: max(2.5rem, env(safe-area-inset-top)) 1.25rem 4rem;
+}
+
+.policy h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.policy h2 {
+  margin-top: 2.25rem;
+  color: var(--lilac);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.policy h3 {
+  margin-top: 1.5rem;
+  font-size: 1.05rem;
+}
+
+.policy p,
+.policy ul {
+  margin: 0.75rem 0 0;
+}
+
+.policy table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.policy th,
+.policy td {
+  padding: 0.55rem 0.6rem 0.55rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  vertical-align: top;
+}
+
+/* On phones each table row becomes its own small block. */
+@media (max-width: 600px) {
+  .policy thead {
+    display: none;
+  }
+
+  .policy tr,
+  .policy td {
+    display: block;
+  }
+
+  .policy tr {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .policy td {
+    padding: 0.1rem 0;
+    border: 0;
+  }
+
+  .policy td:first-child {
+    font-weight: 600;
+  }
+
+  .policy td:not(:first-child)::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+  }
+}

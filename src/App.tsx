@@ -22,7 +22,7 @@ import { CloudRoomModal } from "./CloudRoomModal";
 import { useCloudMovies, useCloudRoom } from "./cloudData";
 import { hasSupabase } from "./supabaseClient";
 import { Modal } from "./Modal";
-import { APP_NAME } from "./brand";
+import { APP_NAME, PRIVACY_URL } from "./brand";
 import { ALL_YEARS, CURRENT_YEAR, DISCOVER_LANGUAGES, FIRST_YEAR, MAX_GENRES, fetchMovieInfo, languageName, MAX_EPISODE_MINUTES, MIN_EPISODE_MINUTES, episodeFits, episodeText } from "./discover";
 import { LengthFilter } from "./LengthFilter";
 import { ChipSelect } from "./ChipSelect";
@@ -2020,6 +2020,9 @@ function AccountModal({
         <div className="modal-form">
           {googleButton}
           {error && <p className="auth-message error">{error}</p>}
+          <a className="policy-link" href={PRIVACY_URL} target="_blank" rel="noreferrer">
+            Privacy policy
+          </a>
         </div>
       </Modal>
     );

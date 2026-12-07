@@ -40,7 +40,7 @@ export const homePage = page(
     <li><h2>A spin when you're stuck</h2><p>Let Wumi pick from your list, or turn up something new.</p></li>
     <li><h2>Your own taste</h2><p>Rate what you watch, and see what suits you next.</p></li>
   </ul>
-  <footer>&copy; 2026 Wumi</footer>
+  <footer>&copy; 2026 Wumi &middot; <a href="/privacy">Privacy policy</a></footer>
 </main>`,
 );
 
@@ -57,6 +57,7 @@ export const lockPage = (message = "") =>
     <button type="submit">Enter</button>
   </form>
   <p class="message" role="alert">${message}</p>
+  <footer><a href="/privacy">Privacy policy</a></footer>
 </main>`,
   );
 

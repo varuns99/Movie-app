@@ -1,4 +1,5 @@
 import { Avatar } from "./Avatar";
+import { PRIVACY_URL } from "./brand";
 import { SignInCard } from "./SignInCard";
 
 // The Profile section: who is signed in, room settings and sign out, the
@@ -65,6 +66,11 @@ export function ProfilePage({
             TheTVDB.com
           </a>
           . This product is not endorsed or certified by TheTVDB.
+        </p>
+        <p>
+          <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
+            Privacy policy
+          </a>
         </p>
         <p className="app-version">Version {__APP_VERSION__}</p>
       </footer>
