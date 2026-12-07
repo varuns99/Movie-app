@@ -31,14 +31,24 @@ type Options = {
   saved?: Movie[];
   // Signed out: how to open sign-in.
   onSignIn?: () => void;
+  // Where the filters start, and what Reset goes back to (their own answers).
+  preferred?: DiscoverFilters;
 };
 
 type LoadState = "loading" | "ready" | "error";
 
 // "Something new": films (or series) from the whole catalogue, never ones already
 // on the watchlist, with their own filters.
-export function useDiscover({ enabled, signedIn, saved, onSignIn }: Options) {
-  const [filters, setFilters] = useState<DiscoverFilters>(defaultDiscoverFilters);
+export function useDiscover({ enabled, signedIn, saved, onSignIn, preferred = defaultDiscoverFilters }: Options) {
+  const [filters, setFilters] = useState<DiscoverFilters>(preferred);
+  // Arrives with the sign-in, and changes after getting started.
+  const preferredKey = JSON.stringify(preferred);
+  const appliedKey = useRef(preferredKey);
+  useEffect(() => {
+    if (appliedKey.current === preferredKey) return;
+    appliedKey.current = preferredKey;
+    setFilters(preferred);
+  }, [preferredKey, preferred]);
   const [movies, setMovies] = useState<MovieCandidate[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [sample, setSample] = useState(false);
@@ -112,7 +122,7 @@ export function useDiscover({ enabled, signedIn, saved, onSignIn }: Options) {
   const word = filters.kind === "series" ? "series" : "movies";
 
   const change = (patch: Partial<DiscoverFilters>) => setFilters((current) => ({ ...current, ...patch }));
-  const defaults = defaultDiscoverFilters;
+  const defaults = preferred;
   const filterRows: FilterRow[] = [];
   // Signed in, Discover can look for series too.
   if (signedIn) {
@@ -199,8 +209,8 @@ export function useDiscover({ enabled, signedIn, saved, onSignIn }: Options) {
     sample,
     word,
     filterRows,
-    canReset: JSON.stringify(filters) !== JSON.stringify(defaultDiscoverFilters),
-    resetFilters: () => setFilters(defaultDiscoverFilters),
+    canReset: JSON.stringify(filters) !== preferredKey,
+    resetFilters: () => setFilters(preferred),
     retry: () => setAttempt((current) => current + 1),
   };
 }

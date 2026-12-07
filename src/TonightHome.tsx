@@ -25,6 +25,9 @@ type Props = {
   // Signed out: the watchlist choice is locked and asks to sign in.
   locked?: boolean;
   onSignIn?: () => void;
+  // A first-time, signed-out visitor: point out "Something new".
+  coach?: boolean;
+  onCoachDone?: () => void;
 };
 
 const icon = (path: ReactNode) => (
@@ -148,6 +151,8 @@ export function TonightHome({
   waiting,
   locked,
   onSignIn,
+  coach,
+  onCoachDone,
 }: Props) {
   const root = useDealing(dealing, source, onDealt);
   const busy = Boolean(dealing);
@@ -221,7 +226,15 @@ export function TonightHome({
         )}
       </div>
 
-      <div className={source ? `home-tiles on-${source}` : "home-tiles"}>
+      {coach && (
+        <div className="coach" role="status">
+          <span>Tap Something new to get a pick. No account needed.</span>
+          <button type="button" onClick={onCoachDone}>
+            Got it
+          </button>
+        </div>
+      )}
+      <div className={`home-tiles${source ? ` on-${source}` : ""}${coach ? " coaching" : ""}`}>
         {tile("list", "Spin our list", "List", `${waiting} to spin`, spinIcon)}
         {tile("new", "Something new", "New", "Outside our list", compassIcon)}
       </div>

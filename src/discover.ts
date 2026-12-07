@@ -180,6 +180,8 @@ export const discoverMovies = async (
   filters: DiscoverFilters,
   signal?: AbortSignal,
   exclude?: (movie: MovieCandidate) => boolean,
+  // Everything found, most popular first, instead of a shuffled handful.
+  byPopularity = false,
 ): Promise<DiscoverResult> => {
   // Films that are not out yet are never offered.
   const keep = (movie: MovieCandidate) =>
@@ -208,7 +210,8 @@ export const discoverMovies = async (
     ...movie,
     posterUrl: movie.posterUrl?.startsWith("/") ? placeholderPosterUrl : movie.posterUrl || placeholderPosterUrl,
   }));
-  return { movies: shuffle(movies.filter(keep)).slice(0, POOL_SIZE), sample: false };
+  const kept = movies.filter(keep);
+  return { movies: byPopularity ? kept : shuffle(kept).slice(0, POOL_SIZE), sample: false };
 };
 
 const VERIFY_WAIT_MS = 5000;

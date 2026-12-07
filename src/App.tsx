@@ -17,12 +17,17 @@ import {
   type SignInProblem,
 } from "./auth";
 import { AgeGate } from "./AgeGate";
+import { Welcome } from "./Welcome";
+import { Wordmark } from "./BrandArt";
+import { useWelcomePosters } from "./useWelcomePosters";
+import { Onboarding } from "./OnboardingFlow";
+import { hasStartedOnboarding, isOnboarded, preferencesOf, preferredFilters, rememberWelcomed, wasWelcomed } from "./onboarding";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { CloudRoomModal } from "./CloudRoomModal";
 import { useCloudMovies, useCloudRoom } from "./cloudData";
 import { hasSupabase } from "./supabaseClient";
 import { Modal } from "./Modal";
-import { APP_NAME, PRIVACY_URL } from "./brand";
+import { AGE_REQUIRED, PRIVACY_URL } from "./brand";
 import { ALL_YEARS, CURRENT_YEAR, DISCOVER_LANGUAGES, FIRST_YEAR, MAX_GENRES, fetchMovieInfo, languageName, MAX_EPISODE_MINUTES, MIN_EPISODE_MINUTES, episodeFits, episodeText } from "./discover";
 import { LengthFilter } from "./LengthFilter";
 import { ChipSelect } from "./ChipSelect";
@@ -366,6 +371,8 @@ function App() {
   const [postersReady, setPostersReady] = useState(false);
   const installApp = useInstallPrompt();
   const showSetup = Boolean(user) && !cloud.room;
+  const [welcomed, setWelcomed] = useState(wasWelcomed);
+  const welcomePosters = useWelcomePosters(hasSupabase && !welcomed && !user);
   const myName = user ? (cloud.members.find((member) => member.userId === user.id)?.displayName ?? displayNameFor(user)) : "";
   const movies = cloudMovies.movies;
   const release = useReleaseStatus(movies, cloudActive);
@@ -553,7 +560,8 @@ function App() {
   // room and its watchlist, plus on Tonight the best match's poster and the roulette's.
   const firstScreenReady = (() => {
     if (authLoading) return false;
-    if (!user) return true;
+    // A first visit also waits for the welcome screen's posters.
+    if (!user) return !hasSupabase || welcomed || welcomePosters.ready;
     if (!cloud.checked || (cloud.room && !cloudMovies.loaded)) return false;
     if (activeView !== "tonight" || !cloud.room) return true;
     return postersReady;
@@ -582,6 +590,7 @@ function App() {
   const [addedId, setAddedId] = useState("");
   const openSignIn = hasSupabase ? () => setAccountOpen(true) : undefined;
   const discover = useDiscover({
+    preferred: preferredFilters(preferencesOf(user)),
     enabled: !authLoading,
     signedIn: Boolean(user),
     saved: user ? movies : undefined,
@@ -819,6 +828,32 @@ function App() {
     })();
   }, [cloudActive, savedMovies, updateInfo]);
 
+  // ---------- Getting started ----------
+  // Signed out and just past the welcome screen: point out "Something new".
+  const [coach, setCoach] = useState(false);
+  const showWelcome = hasSupabase && !authLoading && !user && !welcomed && !signInProblem && !accountOpen;
+  useEffect(() => {
+    if (!user) return;
+    rememberWelcomed();
+    setWelcomed(true);
+    setCoach(false);
+  }, [user]);
+
+  // Who is being walked through setup. Held here because creating their room,
+  // part of the way through, would otherwise look like they were already set up.
+  const [onboardingFor, setOnboardingFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user || !cloud.checked || cloud.loading || cloud.error || isOnboarded(user)) return;
+    if (cloud.room && !hasStartedOnboarding(user)) return;
+    setOnboardingFor(user.id);
+  }, [user, cloud.checked, cloud.loading, cloud.error, cloud.room]);
+  const onboarding = Boolean(user && onboardingFor === user.id && isAdultConfirmed(user));
+
+  // Behind the welcome screen, get the first "Something new" posters ready.
+  useEffect(() => {
+    if (showWelcome) void preloadImages(discover.items.slice(0, 8).map((item) => item.posterUrl));
+  }, [showWelcome, discover.items]);
+
   const reportFailure = (result: { ok: true } | { ok: false; message: string }) => {
     if (!result.ok) setActionError(result.message);
   };
@@ -869,7 +904,7 @@ function App() {
     <>
     <div
       className={activeView === "tonight" ? "app-shell fit-screen" : "app-shell"}
-      inert={!splashDone || Boolean(user && !isAdultConfirmed(user))}
+      inert={!splashDone || Boolean(user && !isAdultConfirmed(user)) || showWelcome || onboarding}
       {...swipe}
     >
       <header className="topbar">
@@ -877,15 +912,8 @@ function App() {
           <svg className="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
             <path d="M120 122C94 62 34 57 30 105C24 153 78 169 120 122C168 69 224 80 226 140C228 203 161 210 120 122Z" fill="none" stroke="var(--accent)" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <h1 className="wordmark" aria-label={APP_NAME}>
-            <svg viewBox="0 0 870 265" aria-hidden="true">
-              <defs>
-                <filter id="wumi-wordmark-color" colorInterpolationFilters="sRGB">
-                  <feColorMatrix type="matrix" values="0 0 0 0 0.847  0 0 0 0 0.769  0 0 0 0 1  2.5 0 0 0 -1" />
-                </filter>
-              </defs>
-              <image href={`${import.meta.env.BASE_URL}wumi-wordmark-concept.png`} width="870" height="265" filter="url(#wumi-wordmark-color)" />
-            </svg>
+          <h1 className="wordmark">
+            <Wordmark className="wordmark-art" />
           </h1>
         </div>
         <div className="topbar-actions">
@@ -965,7 +993,12 @@ function App() {
               source={source}
               dealing={dealing?.posters ?? null}
               onDealt={land}
-              onSpin={spinFrom}
+              onSpin={(next) => {
+                setCoach(false);
+                spinFrom(next);
+              }}
+              coach={coach && !user && !source}
+              onCoachDone={() => setCoach(false)}
               waiting={rouletteMovies.length}
               locked={!user}
               onSignIn={openSignIn}
@@ -1381,6 +1414,36 @@ function App() {
         />
       )}
     </div>
+    {showWelcome && (
+      <Welcome
+        posters={welcomePosters.posters}
+        onSkip={() => {
+          rememberWelcomed();
+          setWelcomed(true);
+          setView("tonight");
+          setCoach(true);
+        }}
+      />
+    )}
+    {onboarding && user && (
+      <Onboarding
+        memberName={displayNameFor(user)}
+        hasRoom={Boolean(cloud.room)}
+        refreshRoom={cloud.refresh}
+        isSaved={(candidate) => movies.some((movie) => isSameItem(movie, candidate))}
+        add={(candidate) => {
+          rememberRelease(candidate);
+          return cloudMovies.add(candidate, user.id);
+        }}
+        canSpin={rouletteMovies.length > 0}
+        onFinish={(next) => {
+          setOnboardingFor(null);
+          setView("tonight");
+          if (next === "spin") spinFrom("list");
+          if (next === "invite") setRoomOpen(true);
+        }}
+      />
+    )}
     {splashDone && <AgeGate user={user} />}
     </>
   );
@@ -1874,6 +1937,8 @@ function AccountModal({
   // The email a reset was sent to (the code step needs it).
   const [resetEmail, setResetEmail] = useState("");
   const [adult, setAdult] = useState(false);
+  // "Continue with Google" was pressed with the age box not ticked.
+  const [missingTick, setMissingTick] = useState(false);
 
   const switchMode = (next: "signin" | "signup" | "forgot" | "code") => {
     setMode(next);
@@ -1998,11 +2063,32 @@ function AccountModal({
 
   const googleButton = (
     <>
-    <label className="toggle-row age-check">
-      <input type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} />
+    <label className={missingTick ? "toggle-row age-check missing" : "toggle-row age-check"}>
+      <input
+        type="checkbox"
+        checked={adult}
+        aria-invalid={missingTick}
+        onChange={(event) => {
+          setAdult(event.target.checked);
+          setMissingTick(false);
+        }}
+      />
       I'm 18 or older
     </label>
-    <button className="google-button" type="button" disabled={busy || !adult} onClick={continueWithGoogle}>
+    {missingTick && (
+      <p className="auth-message error" role="alert">
+        {AGE_REQUIRED}
+      </p>
+    )}
+    <button
+      className="google-button"
+      type="button"
+      disabled={busy}
+      onClick={() => {
+        if (adult) void continueWithGoogle();
+        else setMissingTick(true);
+      }}
+    >
       <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />

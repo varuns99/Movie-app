@@ -179,7 +179,7 @@ h3 {
   line-height: 0;
 }
 
-.wordmark svg {
+.wordmark-art {
   display: block;
   width: 76px;
   height: 25px;
@@ -2825,4 +2825,354 @@ button.home-hero:active:not(:disabled),
 .policy-link {
   justify-self: center;
   font-size: 0.875rem;
+}
+
+/* Getting started: the welcome screen and the questions after the first sign-in. */
+.welcome,
+.onboard {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: var(--bg);
+}
+
+.welcome {
+  display: grid;
+  overflow: hidden;
+}
+
+.welcome-wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.welcome-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.76);
+}
+
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 6px;
+  animation: welcome-wall-zoom 24s ease-in-out infinite alternate;
+}
+
+.welcome-grid span {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+}
+
+.welcome-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: welcome-poster-zoom 14s ease-in-out infinite alternate;
+}
+
+.welcome-grid span:nth-child(3n + 2) img {
+  animation-duration: 18s;
+  animation-delay: -9s;
+}
+
+.welcome-grid span:nth-child(3n) img {
+  animation-duration: 11s;
+  animation-delay: -4s;
+}
+
+@keyframes welcome-wall-zoom {
+  to {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes welcome-poster-zoom {
+  to {
+    transform: scale(1.18);
+  }
+}
+
+@media (min-width: 640px) {
+  .welcome-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-grid,
+  .welcome-grid img {
+    animation: none;
+  }
+}
+
+.welcome-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  width: min(100%, 360px);
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.welcome-brand {
+  margin: auto 0;
+}
+
+.welcome-mark {
+  width: 88px;
+  height: 88px;
+}
+
+.welcome-brand h2 {
+  margin: 0.25rem 0 0.5rem;
+  line-height: 0;
+}
+
+.welcome-wordmark {
+  width: 168px;
+  height: 51px;
+}
+
+.welcome-brand p {
+  margin: 0.25rem 0 0;
+  color: var(--ink);
+}
+
+.welcome-age {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 32px;
+}
+
+.welcome-age input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.welcome-privacy {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.onboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+.onboard > * {
+  width: min(100%, 420px);
+}
+
+.onboard-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  min-height: 36px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.onboard-top .onboard-link {
+  margin-right: auto;
+}
+
+.onboard-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.5rem 2px;
+}
+
+.onboard-body h2 {
+  margin: 0 0 0.4rem;
+}
+
+.onboard-body p {
+  margin: 0 0 1rem;
+  opacity: 0.8;
+}
+
+.onboard-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+button.onboard-link {
+  align-self: center;
+  width: auto;
+  border-color: transparent;
+  background: none;
+}
+
+.onboard-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.onboard-list button {
+  min-height: 52px;
+}
+
+.onboard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.onboard-chips button {
+  border-radius: 999px;
+}
+
+.onboard-list button.on,
+.onboard-chips button.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #26152f;
+}
+
+.onboard-code {
+  width: 100%;
+  text-align: center;
+  letter-spacing: 0.15em;
+}
+
+.onboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.onboard-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 0;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+}
+
+.onboard-grid button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.onboard-grid img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.onboard-grid strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.onboard-grid span {
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
+
+.coach {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+
+.coach span {
+  flex: 1;
+}
+
+.home-tiles.coaching [data-source="new"] {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.loop-loader {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 3rem 0;
+  opacity: 0.9;
+}
+
+.loop-loader svg {
+  width: 84px;
+  height: 84px;
+}
+
+.loop-loader .loop-fill {
+  stroke-dasharray: 1;
+  animation: loop-draw 1.4s ease-in-out infinite;
+}
+
+@keyframes loop-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loop-loader .loop-fill {
+    animation: none;
+  }
+}
+
+/* The age box, when a button was pressed without ticking it. */
+.welcome-age input,
+.age-check input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+}
+
+.welcome-age.missing input,
+.age-check.missing input {
+  outline: 2px solid #ff5c6c;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.welcome-age.missing,
+.age-check.missing {
+  color: #ff5c6c;
 }
