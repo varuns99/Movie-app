@@ -4,6 +4,8 @@ import { getCachedMovieSuggestions, hasMovieProxy, searchMovies, type SearchKind
 import {
   displayNameFor,
   EMAIL_SIGN_IN,
+  isAdultConfirmed,
+  rememberAgeTick,
   requestPasswordReset,
   signInWithEmail,
   signInWithGoogle,
@@ -14,6 +16,8 @@ import {
   verifyResetCode,
   type SignInProblem,
 } from "./auth";
+import { AgeGate } from "./AgeGate";
+import { DeleteAccountModal } from "./DeleteAccountModal";
 import { CloudRoomModal } from "./CloudRoomModal";
 import { useCloudMovies, useCloudRoom } from "./cloudData";
 import { hasSupabase } from "./supabaseClient";
@@ -342,6 +346,7 @@ function App() {
   const [manualOpen, setManualOpen] = useState(false);
   const [roomOpen, setRoomOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const { user, loading: authLoading, signInProblem, clearSignInProblem, passwordRecovery, clearPasswordRecovery } =
     useAuth();
   const cloud = useCloudRoom(user?.id);
@@ -861,7 +866,12 @@ function App() {
   };
 
   return (
-    <div className={activeView === "tonight" ? "app-shell fit-screen" : "app-shell"} inert={!splashDone} {...swipe}>
+    <>
+    <div
+      className={activeView === "tonight" ? "app-shell fit-screen" : "app-shell"}
+      inert={!splashDone || Boolean(user && !isAdultConfirmed(user))}
+      {...swipe}
+    >
       <header className="topbar">
         <div className="brand">
           <svg className="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
@@ -1256,6 +1266,7 @@ function App() {
             roomName={cloud.room?.name}
             onRoomSettings={() => setRoomOpen(true)}
             onSignOut={() => void signOut()}
+            onDeleteAccount={() => setDeleteOpen(true)}
             onSignIn={hasSupabase ? () => setAccountOpen(true) : undefined}
             install={installApp}
           />
@@ -1283,6 +1294,7 @@ function App() {
           }}
         />
       )}
+      {deleteOpen && <DeleteAccountModal onClose={() => setDeleteOpen(false)} />}
       {roomOpen && user && (
         <CloudRoomModal
           userId={user.id}
@@ -1369,6 +1381,8 @@ function App() {
         />
       )}
     </div>
+    {splashDone && <AgeGate user={user} />}
+    </>
   );
 }
 
@@ -1859,6 +1873,7 @@ function AccountModal({
   const [notice, setNotice] = useState("");
   // The email a reset was sent to (the code step needs it).
   const [resetEmail, setResetEmail] = useState("");
+  const [adult, setAdult] = useState(false);
 
   const switchMode = (next: "signin" | "signup" | "forgot" | "code") => {
     setMode(next);
@@ -1909,6 +1924,7 @@ function AccountModal({
   }
 
   const continueWithGoogle = async () => {
+    rememberAgeTick();
     setBusy(true);
     setError("");
     setNotice("");
@@ -1981,7 +1997,12 @@ function AccountModal({
   };
 
   const googleButton = (
-    <button className="google-button" type="button" disabled={busy} onClick={continueWithGoogle}>
+    <>
+    <label className="toggle-row age-check">
+      <input type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} />
+      I'm 18 or older
+    </label>
+    <button className="google-button" type="button" disabled={busy || !adult} onClick={continueWithGoogle}>
       <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
@@ -1990,6 +2011,7 @@ function AccountModal({
       </svg>
       Continue with Google
     </button>
+    </>
   );
 
   if (!EMAIL_SIGN_IN) {

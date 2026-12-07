@@ -4,6 +4,7 @@ const TVDB_ARTWORK_URL = "https://artworks.thetvdb.com";
 // Filter results give poster paths like "/banners/..."; make them full links.
 const artworkUrl = (path) => (path && path.startsWith("/") ? `${TVDB_ARTWORK_URL}${path}` : path);
 const DEFAULT_ALLOWED_ORIGINS = [
+  "https://wumi-app.com",
   "https://varuns99.github.io",
   "http://localhost:5173",
   "http://localhost:5174",

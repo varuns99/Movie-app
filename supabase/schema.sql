@@ -320,3 +320,41 @@ drop policy if exists "ratings: delete own" on public.ratings;
 create policy "ratings: delete own" on public.ratings
   for delete to authenticated
   using (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Deleting an account: titles that person added stay on the shared list with no
+-- name on them. (Their memberships and ratings are removed by the rules above.)
+-- ---------------------------------------------------------------------------
+
+alter table public.movies alter column added_by drop not null;
+alter table public.movies drop constraint if exists movies_added_by_fkey;
+alter table public.movies add constraint movies_added_by_fkey
+  foreign key (added_by) references auth.users (id) on delete set null;
+
+-- RPC: a signed-in person deletes their own account, at once. Rooms where they
+-- are the only member go too (nobody else could ever see them). Elsewhere the
+-- shared list stays: their membership, ratings and notes are removed with the
+-- account, and titles they added lose their name.
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'Not signed in';
+  end if;
+
+  delete from public.rooms r
+  where exists (select 1 from public.room_members m where m.room_id = r.id and m.user_id = me)
+    and not exists (select 1 from public.room_members m where m.room_id = r.id and m.user_id <> me);
+
+  delete from auth.users where id = me;
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

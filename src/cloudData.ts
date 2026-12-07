@@ -179,7 +179,8 @@ type MovieRow = {
   language: string | null;
   english_title: string | null;
   imdb_id: string | null;
-  added_by: string;
+  // Empty when the person who added it has deleted their account.
+  added_by: string | null;
   added_at: string;
   status: WatchStatus;
   watched_at: string | null;
@@ -204,7 +205,7 @@ const toMovie = (row: MovieRow): Movie => ({
   language: row.language ?? undefined,
   englishTitle: row.english_title ?? undefined,
   imdbId: row.imdb_id ?? undefined,
-  addedBy: row.added_by,
+  addedBy: row.added_by ?? "",
   addedAt: row.added_at,
   status: row.status,
   watchedAt: row.watched_at ?? undefined,

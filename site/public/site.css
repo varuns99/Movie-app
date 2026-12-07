@@ -1,0 +1,230 @@
+/* Wumi website: black, aubergine and lilac, with mint as a supporting accent. */
+@font-face {
+  font-family: "Outfit";
+  src: url("/outfit.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1c151c;
+  --ink: #f8f5f2;
+  --muted: #c7b9c1;
+  --lilac: #d8c4ff;
+  --aubergine: #43313d;
+  --mint: #bce2d1;
+  --on-lilac: #17101b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--lilac);
+}
+
+.mark path {
+  fill: none;
+  stroke: var(--lilac);
+  stroke-width: 30;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Home */
+.home header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.soon {
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--aubergine);
+  color: var(--mint);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.home .mark {
+  width: clamp(120px, 24vw, 180px);
+  margin-top: 1.5rem;
+}
+
+.draw path {
+  stroke-dasharray: 1;
+  animation: draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.wordmark {
+  width: clamp(210px, 52vw, 380px);
+  margin-top: -0.25rem;
+}
+
+.home h1 {
+  margin-top: 1.75rem;
+  max-width: 18ch;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: 0.9rem;
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: 1.1rem;
+  text-wrap: balance;
+}
+
+.points {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 900px);
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.points li {
+  padding: 1.1rem 1.25rem;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.points h2 {
+  color: var(--lilac);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.points p {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+@media (min-width: 760px) {
+  .points {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+footer {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Password and not found */
+.lock .mark {
+  width: 96px;
+}
+
+.lock h1 {
+  margin-top: 0.5rem;
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+
+.lock .lead {
+  margin-top: 0.25rem;
+}
+
+form {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 320px);
+  margin-top: 1.75rem;
+  text-align: left;
+}
+
+label {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+input,
+button {
+  min-height: 48px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 1rem;
+}
+
+input {
+  padding: 0 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+button {
+  border: 0;
+  background: var(--lilac);
+  color: var(--on-lilac);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.message {
+  min-height: 1.5rem;
+  margin-top: 0.75rem;
+  color: #ff9d9d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw path {
+    animation: none;
+  }
+}

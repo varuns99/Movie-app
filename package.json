@@ -1,6 +1,6 @@
 {
   "name": "movie-night-roulette",
-  "version": "0.1.57",
+  "version": "0.1.58",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview --host 127.0.0.1",
     "movie:secret": "cd worker && npx wrangler secret put TVDB_API_KEY",
+    "site:deploy": "cd site && npx wrangler deploy",
+    "site:password": "cd site && npx wrangler secret put SITE_PASSWORD",
     "movie:deploy": "cd worker && npx wrangler deploy"
   },
   "dependencies": {

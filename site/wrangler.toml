@@ -1,0 +1,19 @@
+# The wumi-app.com website (separate from the app and the movie search worker).
+# Publish with: pnpm site:deploy
+# Set or change the home page password with: pnpm site:password
+name = "wumi-site"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "wumi-app.com", custom_domain = true },
+  { pattern = "www.wumi-app.com", custom_domain = true },
+]
+
+# Everything in public/ can be seen by anyone, for example a later public/privacy.html
+# (served at /privacy). The home page is NOT in there: worker.js only hands it out
+# to people who have entered the password.
+[assets]
+directory = "public"

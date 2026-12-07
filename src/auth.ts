@@ -100,6 +100,29 @@ export const displayNameFor = (user: User | null) => {
   return (user?.email?.split("@")[0] ?? "").slice(0, 40);
 };
 
+// Wumi is for adults only. People say so themselves (there is no ID check). The
+// answer is saved on the account, so it is asked once.
+export const isAdultConfirmed = (user: User | null) => Boolean(user?.user_metadata?.adult_confirmed_at);
+
+// Ticked in the sign-in window: remembered across the trip to Google, then saved.
+const AGE_TICKED = "wumi:age-ticked";
+export const rememberAgeTick = () => sessionStorage.setItem(AGE_TICKED, "yes");
+export const hasAgeTick = () => sessionStorage.getItem(AGE_TICKED) === "yes";
+export const forgetAgeTick = () => sessionStorage.removeItem(AGE_TICKED);
+
+export const confirmAdult = async (): Promise<AuthResult> => {
+  if (!supabase) return { ok: false, message: "Accounts are not set up for this site yet." };
+
+  try {
+    const { error } = await supabase.auth.updateUser({ data: { adult_confirmed_at: new Date().toISOString() } });
+    if (error) return { ok: false, message: error.message };
+    forgetAgeTick();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: messageFrom(error) };
+  }
+};
+
 // Hands the person to Google; the page reloads when they come back signed in.
 export const signInWithGoogle = async (): Promise<AuthResult> => {
   if (!supabase) return { ok: false, message: "Accounts are not set up for this site yet." };
@@ -191,6 +214,23 @@ export const updatePassword = async (password: string): Promise<AuthResult> => {
   } catch (error) {
     return { ok: false, message: messageFrom(error) };
   }
+};
+
+// Removes the account and its data for good (see delete_my_account in schema.sql).
+export const deleteAccount = async (): Promise<AuthResult> => {
+  const failed = "Couldn't delete your account. Please try again, or write to admin@wumi-app.com.";
+  if (!supabase) return { ok: false, message: failed };
+
+  try {
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) return { ok: false, message: failed };
+  } catch {
+    return { ok: false, message: failed };
+  }
+
+  // The account is gone, so only this device's sign-in is left to clear.
+  await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+  return { ok: true };
 };
 
 export const signOut = async () => {

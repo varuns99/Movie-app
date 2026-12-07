@@ -10,6 +10,7 @@ export function ProfilePage({
   roomName,
   onRoomSettings,
   onSignOut,
+  onDeleteAccount,
   onSignIn,
   install,
 }: {
@@ -19,6 +20,7 @@ export function ProfilePage({
   roomName?: string;
   onRoomSettings: () => void;
   onSignOut: () => void;
+  onDeleteAccount: () => void;
   // Opens the sign-in window. Omit when accounts are not set up for this site.
   onSignIn?: () => void;
   install: { canInstall: boolean; install: () => void; iosHint: boolean };
@@ -41,6 +43,11 @@ export function ProfilePage({
               Sign out
             </button>
           </div>
+          {signedIn && (
+            <button type="button" className="remove-button" onClick={onDeleteAccount}>
+              Delete account
+            </button>
+          )}
         </div>
         {!signedIn && <SignInCard body="Your shared watchlist, ratings and history, on any device." onSignIn={onSignIn} />}
       </div>
