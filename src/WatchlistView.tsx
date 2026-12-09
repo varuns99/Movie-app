@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { EmptyState } from "./EmptyState";
 import { FilterCard, type FilterRow } from "./FilterCard";
 import { placeholderPosterUrl } from "./movieSearch";
+import { PaidDot, ServiceDot } from "./ServiceDot";
+import { answerFor, summarise, useWhere } from "./streaming";
 import { altTitle, cardMeta } from "./titles";
 import type { Member, Movie } from "./types";
 
@@ -38,6 +40,8 @@ type Props = {
   releaseText: (movie: Movie) => string | undefined;
   onView: (movie: Movie) => void;
   onSetWatched: (movie: Movie, watched: boolean) => void;
+  // Where-to-watch icons on the posters; only for people who have the feature.
+  streaming?: { country: string };
 };
 
 const averageOf = (movie: Movie) => {
@@ -64,6 +68,7 @@ export function WatchlistView({
   releaseText,
   onView,
   onSetWatched,
+  streaming,
 }: Props) {
   const [layout, setLayout] = useState<Layout>(readLayout);
   const switchLayout = () => {
@@ -94,6 +99,24 @@ export function WatchlistView({
   };
 
   const watched = tab === "watched";
+
+  // Icons are for what is still to watch. Their answers are asked for as soon as the
+  // list shows, in the order the posters appear, so the icons fill in from the top.
+  const showWhere = Boolean(streaming) && !watched;
+  const withImdb = movies.filter((movie) => movie.imdbId).map((movie) => movie.imdbId as string);
+  useWhere(showWhere ? withImdb : [], streaming?.country ?? "us", showWhere);
+  const whereBadge = (movie: Movie) => {
+    const options = showWhere && movie.imdbId && streaming ? answerFor(movie.imdbId, streaming.country) : undefined;
+    if (!options || !streaming) return null;
+    const { services, paid } = summarise(options, streaming.country);
+    if (services.length === 0) return paid ? <b className="watch-where"><PaidDot size={22} /></b> : null;
+    return (
+      <b className="watch-where" aria-label={services.map((service) => service.name).join(", ")}>
+        <ServiceDot name={services[0].name} color={services[0].color} size={22} />
+        {services.length > 1 && <small>+{services.length - 1}</small>}
+      </b>
+    );
+  };
   const total = counts[tab];
 
   // The badge on a poster: how well it matches, or what you both gave it.
@@ -195,6 +218,7 @@ export function WatchlistView({
                     {bare && <strong>{movie.title}</strong>}
                     {upcoming ? <em>Not out yet</em> : movie.kind === "series" && <em>Series</em>}
                     <span>{badge(movie)}</span>
+                    {whereBadge(movie)}
                   </button>
                 );
               })}

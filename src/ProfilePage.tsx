@@ -104,6 +104,15 @@ export function ProfilePage({
           </a>
           . This product is not endorsed or certified by TheTVDB.
         </p>
+        {region && (
+          <p>
+            Streaming data from{" "}
+            <a href="https://www.movieofthenight.com" target="_blank" rel="noreferrer">
+              Movie of the Night
+            </a>
+            .
+          </p>
+        )}
         <p>
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
             Privacy policy

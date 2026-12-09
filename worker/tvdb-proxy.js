@@ -882,7 +882,10 @@ const slimStreaming = (show) => {
         if (!kind || !name) return null;
         const price = option.price?.formatted || null;
         const link = typeof option.link === "string" && option.link.startsWith("https://") ? option.link : null;
-        return { name, kind, price, link };
+        // The brand colour for the round icon; add-ons have none of their own.
+        const color = option.type === "addon" ? "" : option.service?.themeColorCode || "";
+        const id = option.type === "addon" ? option.addon?.id || "" : option.service?.id || "";
+        return { id, name, kind, price, link, color };
       })
       .filter((option) => {
         if (!option) return false;
@@ -897,7 +900,7 @@ const slimStreaming = (show) => {
 
 const whereToWatch = async (imdb, env) => {
   const cache = caches.default;
-  const cacheKey = new Request(`https://where-to-watch.invalid/${imdb}`);
+  const cacheKey = new Request(`https://where-to-watch.invalid/v2/${imdb}`);
   const hit = await cache.match(cacheKey);
   if (hit) return { ok: true, countries: await hit.json() };
 
@@ -926,9 +929,29 @@ const handleWhere = async (request, url, env, corsHeaders) => {
 
   const imdb = url.searchParams.get("imdb") || "";
   const country = (url.searchParams.get("country") || "").toLowerCase();
-  if (!/^tt\d{6,10}$/.test(imdb) || !/^[a-z]{2}$/.test(country)) {
-    return json({ error: "Bad request" }, { status: 400 }, corsHeaders);
+  const validId = (id) => /^tt\d{6,10}$/.test(id);
+  if (!/^[a-z]{2}$/.test(country)) return json({ error: "Bad request" }, { status: 400 }, corsHeaders);
+
+  // Several titles at once (the Watchlist wall); at most six, to stay within the
+  // Worker's limit on outgoing requests.
+  const batch = url.searchParams.get("imdbs");
+  if (batch !== null) {
+    const ids = [...new Set(batch.split(","))].filter(validId).slice(0, 6);
+    if (ids.length === 0) return json({ error: "Bad request" }, { status: 400 }, corsHeaders);
+    try {
+      const found = await Promise.all(ids.map((id) => whereToWatch(id, env).catch(() => ({ ok: false }))));
+      const results = {};
+      ids.forEach((id, index) => {
+        results[id] = found[index].ok ? found[index].countries[country] || [] : null;
+      });
+      const limit = found.some((entry) => entry.limit);
+      return json({ country, results, limit }, { headers: { "cache-control": "private, max-age=600" } }, corsHeaders);
+    } catch {
+      return json({ error: "Lookup failed" }, { status: 502 }, corsHeaders);
+    }
   }
+
+  if (!validId(imdb)) return json({ error: "Bad request" }, { status: 400 }, corsHeaders);
   try {
     const found = await whereToWatch(imdb, env);
     if (!found.ok) {

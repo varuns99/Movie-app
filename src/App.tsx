@@ -1194,6 +1194,7 @@ function App() {
             releaseText={release.releaseText}
             onView={(movie) => setViewMovieId(movie.id)}
             onSetWatched={(movie, watched) => setWatched(movie.id, watched)}
+            streaming={streamingAccess ? { country: region } : undefined}
             filterRows={watchlistRows}
             canReset={watchlistFiltersActive}
             onReset={() => setWatchlistFilters({ ...DEFAULT_WATCHLIST_FILTERS, sort: watchlistFilters.sort })}

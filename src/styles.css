@@ -3078,8 +3078,8 @@ button.watch-poster {
   text-shadow: 0 1px 4px #000;
 }
 
-.watch-poster span,
-.watch-poster em {
+.watch-poster > span,
+.watch-poster > em {
   position: absolute;
   padding: 1px 6px;
   border-radius: 6px;
@@ -3088,13 +3088,13 @@ button.watch-poster {
   font-style: normal;
 }
 
-.watch-poster span {
+.watch-poster > span {
   bottom: 5px;
   left: 5px;
   color: #bce2d1;
 }
 
-.watch-poster em {
+.watch-poster > em {
   top: 5px;
   right: 5px;
   color: var(--accent);
@@ -3235,19 +3235,29 @@ button.watch-row {
   }
 }
 
-/* ---------- Where to watch, in the details sheet ---------- */
+/* ---------- Where to watch ---------- */
+
+.service-dot {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.paid-dot {
+  color: var(--muted);
+  background: var(--surface-2);
+}
 
 .where {
   display: grid;
-  gap: 0.6rem;
-  padding: 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-surface);
-}
-
-.where h4 {
-  margin: 0;
-  font-size: 0.95rem;
+  gap: 0.4rem;
 }
 
 .where p {
@@ -3255,14 +3265,59 @@ button.watch-row {
 }
 
 .where-loading,
-.where-none,
-.where-credit {
+.where-none {
   color: var(--faint);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 
-.where-credit a {
-  color: inherit;
+.where-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+  color: var(--ink);
+  background: none;
+  text-align: left;
+}
+
+.where-dots {
+  display: flex;
+}
+
+.where-dots .service-dot + .service-dot {
+  margin-left: -6px;
+}
+
+.where-names {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.where-more {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.where-list {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+}
+
+.where-list h4 {
+  margin: 0;
+  font-size: 0.95rem;
 }
 
 .where-row {
@@ -3283,9 +3338,9 @@ button.watch-row {
 
 .where-chip {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  padding: 0.3rem 0.7rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
   border-radius: 999px;
   color: var(--ink);
   background: var(--surface-2);
@@ -3298,6 +3353,24 @@ button.watch-row {
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 400;
+}
+
+/* On the poster wall: bottom right, opposite the match percentage. */
+.watch-poster .watch-where {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 400;
+}
+
+.watch-poster .watch-where small {
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  font-size: 0.7rem;
 }
 
 .profile-region {
