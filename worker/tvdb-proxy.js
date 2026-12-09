@@ -43,7 +43,7 @@ const corsHeadersFor = (request, env) => {
   return {
     "access-control-allow-origin": allowOrigin,
     "access-control-allow-methods": "GET, OPTIONS",
-    "access-control-allow-headers": "content-type",
+    "access-control-allow-headers": "content-type, authorization",
     "access-control-max-age": "86400",
     vary: "Origin",
   };
@@ -832,6 +832,118 @@ const verifyLanguage = async (params) => {
   };
 };
 
+// ---------- Where to watch (Movie of the Night) ----------
+// Paid feature. The Worker answers only signed-in people on the allowed list, asks
+// Movie of the Night once per title (the answer holds every country, so it is
+// shared by everyone) and keeps it for two weeks.
+const STREAMING_BASE_URL = "https://api.movieofthenight.com/v4";
+const STREAMING_KEEP_SECONDS = 14 * 24 * 60 * 60;
+const STREAMING_MISSING_KEEP_SECONDS = 24 * 60 * 60;
+
+// Who is signed in, checked with Supabase itself (the token is not trusted as sent).
+const signedInEmail = async (request, env) => {
+  const header = request.headers.get("Authorization") || "";
+  if (!header.startsWith("Bearer ") || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
+  try {
+    const response = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+      headers: { Authorization: header, apikey: env.SUPABASE_ANON_KEY },
+    });
+    if (!response.ok) return null;
+    const user = await response.json();
+    return typeof user.email === "string" ? user.email.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+};
+
+// STREAMING_ALLOWED is a secret: emails separated by commas. Empty means nobody.
+const mayUseStreaming = (email, env) =>
+  Boolean(email) &&
+  (env.STREAMING_ALLOWED || "")
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(email);
+
+// The kinds shown to people: stream (included in a subscription, an add-on channel
+// or free), rent, buy.
+const STREAM_KINDS = { subscription: "stream", addon: "stream", free: "free", rent: "rent", buy: "buy" };
+
+// The full answer is about 280 KB; keep only what is shown.
+const slimStreaming = (show) => {
+  const countries = {};
+  for (const [country, options] of Object.entries(show?.streamingOptions || {})) {
+    const seen = new Set();
+    countries[country] = options
+      .map((option) => {
+        const kind = STREAM_KINDS[option.type];
+        // An add-on is a service sold as a channel inside another (Paramount+ on Roku).
+        const name = option.type === "addon" ? option.addon?.name : option.service?.name;
+        if (!kind || !name) return null;
+        const price = option.price?.formatted || null;
+        const link = typeof option.link === "string" && option.link.startsWith("https://") ? option.link : null;
+        return { name, kind, price, link };
+      })
+      .filter((option) => {
+        if (!option) return false;
+        const key = `${option.name}|${option.kind}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }
+  return countries;
+};
+
+const whereToWatch = async (imdb, env) => {
+  const cache = caches.default;
+  const cacheKey = new Request(`https://where-to-watch.invalid/${imdb}`);
+  const hit = await cache.match(cacheKey);
+  if (hit) return { ok: true, countries: await hit.json() };
+
+  const response = await fetch(`${STREAMING_BASE_URL}/shows/${imdb}`, { headers: { "X-API-Key": env.STREAMING_API_KEY } });
+  // Not known to the service: remember that for a day, so it is not asked again and again.
+  if (response.status === 404) {
+    await cache.put(cacheKey, new Response("{}", { headers: { "cache-control": `max-age=${STREAMING_MISSING_KEEP_SECONDS}` } }));
+    return { ok: true, countries: {} };
+  }
+  if (response.status === 429 || response.status === 402 || response.status === 403) return { ok: false, limit: true };
+  if (!response.ok) return { ok: false };
+  const countries = slimStreaming(await response.json());
+  await cache.put(
+    cacheKey,
+    new Response(JSON.stringify(countries), { headers: { "cache-control": `max-age=${STREAMING_KEEP_SECONDS}` } }),
+  );
+  return { ok: true, countries };
+};
+
+const handleWhere = async (request, url, env, corsHeaders) => {
+  const email = await signedInEmail(request, env);
+  if (!mayUseStreaming(email, env)) return json({ error: "Not available" }, { status: 403 }, corsHeaders);
+  // "?check=1" only asks whether this person has the feature.
+  if (url.searchParams.get("check")) return json({ ok: true }, { headers: { "cache-control": "no-store" } }, corsHeaders);
+  if (!env.STREAMING_API_KEY) return json({ error: "Not set up" }, { status: 503 }, corsHeaders);
+
+  const imdb = url.searchParams.get("imdb") || "";
+  const country = (url.searchParams.get("country") || "").toLowerCase();
+  if (!/^tt\d{6,10}$/.test(imdb) || !/^[a-z]{2}$/.test(country)) {
+    return json({ error: "Bad request" }, { status: 400 }, corsHeaders);
+  }
+  try {
+    const found = await whereToWatch(imdb, env);
+    if (!found.ok) {
+      return json({ error: found.limit ? "Limit reached" : "Lookup failed" }, { status: found.limit ? 503 : 502 }, corsHeaders);
+    }
+    return json(
+      { country, options: found.countries[country] || [] },
+      { headers: { "cache-control": "private, max-age=3600" } },
+      corsHeaders,
+    );
+  } catch {
+    return json({ error: "Lookup failed" }, { status: 502 }, corsHeaders);
+  }
+};
+
 export default {
   async fetch(request, env) {
     const corsHeaders = corsHeadersFor(request, env);
@@ -844,6 +956,10 @@ export default {
 
     if (url.pathname === "/health") {
       return json({ ok: true }, {}, corsHeaders);
+    }
+
+    if (url.pathname === "/where" && request.method === "GET") {
+      return handleWhere(request, url, env, corsHeaders);
     }
 
     const routes = ["/search", "/discover", "/movie", "/series", "/verify"];

@@ -4,3 +4,6 @@ compatibility_date = "2025-01-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://wumi-app.com,https://varuns99.github.io,http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174"
+# Public values (the same ones the app ships with); used to check who is signed in.
+SUPABASE_URL = "https://ztujynapuhdkvvonbzgm.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_-5WUPIKvRZtDdcDCnB8IxA_bHZeikqL"

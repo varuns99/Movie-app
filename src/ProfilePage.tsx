@@ -1,6 +1,7 @@
 import { Avatar } from "./Avatar";
 import { PRIVACY_URL } from "./brand";
 import { SignInCard } from "./SignInCard";
+import { STREAMING_COUNTRIES, countryName } from "./streaming";
 
 // The Profile section: who is signed in, room settings and sign out, the
 // install button, and TheTVDB's credit. Signed out, the same page is greyed out
@@ -9,6 +10,8 @@ export function ProfilePage({
   name,
   email,
   roomName,
+  region,
+  onRegion,
   taste,
   onRoomSettings,
   onSignOut,
@@ -20,6 +23,9 @@ export function ProfilePage({
   name?: string;
   email?: string;
   roomName?: string;
+  // Streaming country; only given to people who have the where-to-watch feature.
+  region?: string;
+  onRegion: (code: string) => void;
   // What the app has learned from ratings, as label and value pairs.
   taste: string[][];
   onRoomSettings: () => void;
@@ -52,6 +58,20 @@ export function ProfilePage({
                 <p>Rate something you've watched together and this will start learning your taste.</p>
               )}
             </div>
+          )}
+          {signedIn && region && (
+            <label className="profile-region">
+              <span>Streaming country</span>
+              <select value={region} onChange={(event) => onRegion(event.target.value)}>
+                {STREAMING_COUNTRIES.map((code) => ({ code, name: countryName(code) }))
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map(({ code, name }) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+              </select>
+            </label>
           )}
           <div className="profile-actions">
             <button type="button" onClick={onRoomSettings}>

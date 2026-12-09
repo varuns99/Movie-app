@@ -39,6 +39,8 @@ import { GuestWatchlist } from "./GuestWatchlist";
 import { WatchlistView, type WatchTab } from "./WatchlistView";
 import { SignInCard } from "./SignInCard";
 import { ProfilePage } from "./ProfilePage";
+import { WhereToWatch } from "./WhereToWatch";
+import { regionOf, saveRegion, useStreamingAccess } from "./streaming";
 import { SearchPreview } from "./SearchPreview";
 import { TonightHome, type HeroCard, type HeroNote } from "./TonightHome";
 import { FilterCard, type FilterRow } from "./FilterCard";
@@ -385,6 +387,9 @@ function App() {
 
   // Signed out, Watchlist and Profile open greyed-out previews.
   const activeView = view;
+  const streamingAccess = useStreamingAccess(user);
+  const [regionChoice, setRegionChoice] = useState<string | null>(null);
+  const region = regionChoice ?? regionOf(user);
   const [watchTab, setWatchTab] = useState<WatchTab>(() => (window.location.hash === "#history" ? "watched" : "towatch"));
 
   // The section slides in from the side it is on (not for reduced motion, nor the first load).
@@ -1214,6 +1219,11 @@ function App() {
             }
             email={user?.email ?? ""}
             roomName={cloud.room?.name}
+            region={streamingAccess ? region : undefined}
+            onRegion={(code) => {
+              setRegionChoice(code);
+              void saveRegion(code);
+            }}
             onRoomSettings={() => setRoomOpen(true)}
             onSignOut={() => void signOut()}
             onDeleteAccount={() => setDeleteOpen(true)}
@@ -1286,6 +1296,7 @@ function App() {
                   Not out yet ({release.releaseText(viewMovie)}). It stays off the roulette and recommendations until it is released.
                 </p>
               )}
+              <WhereToWatch imdbId={viewMovie.imdbId} country={region} enabled={streamingAccess} />
               <RatingSummary movie={viewMovie} members={members} />
               {members
                 .filter((member) => viewMovie.ratings[member.id]?.note)

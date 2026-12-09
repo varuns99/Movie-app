@@ -3234,3 +3234,80 @@ button.watch-row {
     animation: none;
   }
 }
+
+/* ---------- Where to watch, in the details sheet ---------- */
+
+.where {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+}
+
+.where h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.where p {
+  margin: 0;
+}
+
+.where-loading,
+.where-none,
+.where-credit {
+  color: var(--faint);
+  font-size: 0.8rem;
+}
+
+.where-credit a {
+  color: inherit;
+}
+
+.where-row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.where-row > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.where-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.where-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--surface-2);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.where-chip small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.profile-region {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  text-align: left;
+}
+
+.profile-region span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
